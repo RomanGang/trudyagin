@@ -21,6 +21,15 @@
   .side-avatar.right{margin-left:8px}
   .read-mark{font-size:12px;margin-top:4px}
   /* Mobile tweaks */
+  /* Dark theme overrides */
+  body.theme-dark .tg-left{background:#0f1114;border-color:#2a2f36}
+  body.theme-dark .chat-toolbar{background:#0f1114}
+  body.theme-dark .chat-wrap{background:#0f1114;border-color:#2a2f36}
+  body.theme-dark .tg-item:hover{background:#161a20}
+  body.theme-dark .tg-item.active{background:#1e2630}
+  body.theme-dark .chat-bubble--me{background:#133b66}
+  body.theme-dark .chat-bubble--other{background:#1a1f26}
+  body.theme-dark .chat-time{color:#94a3b8}
   .mobile-only{display:none}
   @media (max-width: 576px){
     .mobile-only{display:block}
@@ -116,7 +125,7 @@
       <i class="bi bi-paperclip"></i>
       <input type="file" name="file" class="d-none" accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     </label>
-    <button id="sendBtn" type="submit" class="btn btn-primary mobile-full" aria-label="Отправить">Отправить</button>
+    <button id="sendBtn" type="button" class="btn btn-primary mobile-full" aria-label="Отправить">Отправить</button>
   </div>
 </form>
 
@@ -144,15 +153,15 @@
     });
     // убираем локальный индикатор печати — показывать его самому себе не нужно
     input.addEventListener('keydown', function(e){
-      if(e.key==='Enter' && !e.ctrlKey){
+      if(e.key==='Enter' && !e.ctrlKey && !e.shiftKey){
         e.preventDefault();
         const fd=new FormData(form);
         sendAjax(fd);
       }
-    // Клик по кнопке отправки
-    try{ document.getElementById('sendBtn').addEventListener('click', function(ev){ ev.preventDefault(); const fd=new FormData(form); sendAjax(fd); }); }catch(e){}
-      if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); const s=this.selectionStart; this.value=this.value.slice(0,s)+'\n'+this.value.slice(this.selectionEnd); this.selectionStart=this.selectionEnd=s+1; }
+      if(e.key==='Enter' && (e.ctrlKey || e.shiftKey)){ e.preventDefault(); const s=this.selectionStart; this.value=this.value.slice(0,s)+'\n'+this.value.slice(this.selectionEnd); this.selectionStart=this.selectionEnd=s+1; }
     });
+    // Клик по кнопке отправки (вне keydown, чтобы не навешивать множественные обработчики)
+    try{ document.getElementById('sendBtn').addEventListener('click', function(ev){ ev.preventDefault(); const fd=new FormData(form); sendAjax(fd); }); }catch(e){}
     // Poll for new messages
     let lastTs = <%= typeof lastTs !== 'undefined' ? lastTs : 0 %>;
     let staleCount = 0;
@@ -320,7 +329,12 @@
         const act = e.target && e.target.getAttribute('data-act');
         if (act==='copy') copyText(text);
         if (act==='del' && mid) {
-          try{ await fetch('/messages/<%= other.id %>/'+mid+'?_method=DELETE', { method:'POST', headers:{'Accept':'application/json'}, credentials:'same-origin' }); row.remove(); }catch(e){}
+          try{
+            let token=null; try{ const t=await fetch('/api/csrf', { credentials:'same-origin' }).then(r=>r.json()).catch(()=>({token:null})); token = t && t.token ? t.token : null; }catch(e){}
+            const headers = { 'Accept': 'application/json' }; if (token) headers['x-csrf-token'] = token;
+            await fetch('/messages/<%= other.id %>/'+mid+'?_method=DELETE', { method:'POST', headers, credentials:'same-origin' });
+            row.remove();
+          }catch(e){}
         }
       });
     });
