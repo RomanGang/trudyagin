@@ -239,11 +239,14 @@
           mark('.mobile-tabbar');
         }catch(e){}
       })();
-      // Messages dot (red) if there are unread messages
+      // Messages dot (red) if there are unread messages (header + mobile tabbar)
       (function(){
         async function tick(){
-          try{ const r = await fetch('/messages/api/unread-count', { headers: { 'Accept': 'application/json' } }); if(!r.ok) return; const d=await r.json();
-            var dot=document.querySelector('[data-msg-dot]'); if(!dot) return; var n = Number(d.unread||0); dot.style.display = n>0 ? '' : 'none';
+          try{
+            const r = await fetch('/messages/api/unread-count', { headers: { 'Accept': 'application/json' } });
+            if(!r.ok) return; const d=await r.json();
+            var n = Number(d.unread||0);
+            document.querySelectorAll('[data-msg-dot]').forEach(function(dot){ try{ dot.style.display = n>0 ? '' : 'none'; }catch(e){} });
           }catch(e){}
         }
         setInterval(tick, 5000);
