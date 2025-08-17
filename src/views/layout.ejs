@@ -246,7 +246,7 @@
             const r = await fetch('/messages/api/unread-count', { headers: { 'Accept': 'application/json' } });
             if(!r.ok) return; const d=await r.json();
             var n = Number(d.unread||0);
-            document.querySelectorAll('[data-msg-dot]').forEach(function(dot){ try{ dot.style.display = n>0 ? '' : 'none'; }catch(e){} });
+            document.querySelectorAll('[data-msg-dot]').forEach(function(dot){ try{ dot.style.display = n>0 ? 'inline-block' : 'none'; }catch(e){} });
           }catch(e){}
         }
         setInterval(tick, 5000);

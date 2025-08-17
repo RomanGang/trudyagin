@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 120,
+  "_seq": 123,
   "messages": [
     {
       "id": 7,
@@ -1193,6 +1193,36 @@
       "created_at": 1755459462324,
       "read": false,
       "job_id": null
+    },
+    {
+      "id": 121,
+      "from_user_id": 25,
+      "to_user_id": 91,
+      "text": "Didud",
+      "created_at": 1755462109259,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 122,
+      "from_user_id": 25,
+      "to_user_id": 91,
+      "text": "loh",
+      "created_at": 1755462114069,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 123,
+      "from_user_id": 25,
+      "to_user_id": 91,
+      "text": "",
+      "created_at": 1755462131011,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/673ba8152e5140b7b389e048f5210395",
+      "attachment_name": "IMG_0561.png",
+      "attachment_type": "image/png"
     }
   ],
   "favorites": [
