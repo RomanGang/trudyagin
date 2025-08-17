@@ -1,0 +1,28 @@
+<% /* Унифицированная карточка заявки. Ожидает объект j. */ %>
+<div class="card h-100 card-elevated" aria-label="Заявка">
+  <div class="card-body">
+    <h5 class="card-title mb-1"><a href="/jobs/<%= j.id %>" class="text-decoration-none" aria-label="Открыть заявку: <%= j.title %>"><%= j.title %></a></h5>
+    <div class="small text-muted mb-1">
+      <%= j.category %> • <%= j.city || j.location || 'Локация не указана' %> <%= j.district ? '• ' + j.district : '' %>
+    </div>
+    <% if (j.work_date || j.work_time_start || j.work_time_end) { %>
+      <div class="small text-muted mb-2">
+        Когда: <%= j.work_date || 'дата не указана' %><%= j.work_time_start ? (' • с ' + j.work_time_start) : '' %><%= j.work_time_end ? (' до ' + j.work_time_end) : '' %>
+      </div>
+    <% } %>
+    <p class="card-text" style="display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden"><%= (j.description || '') %></p>
+  </div>
+  <div class="card-footer d-flex justify-content-between align-items-center bg-white">
+    <span class="text-primary"><strong><%= j.rate_hour ? (j.rate_hour + ' ₽/час') : (j.rate_shift ? (j.rate_shift + ' ₽/смена') : 'Договорная') %></strong></span>
+    <div class="d-flex align-items-center gap-2">
+      <span class="badge <%= (j.status||'open')==='open' ? 'bg-success' : 'bg-secondary' %>"><%= (j.status||'open')==='open' ? 'открыта' : 'закрыта' %></span>
+      <% if (j.created_at) { %>
+        <span class="small text-muted"><%= new Date(j.created_at).toLocaleDateString('ru-RU') %></span>
+      <% } %>
+      <% if (typeof j.accepted_count !== 'undefined' && typeof j.headcount !== 'undefined') { %>
+        <span class="badge bg-light text-dark" title="Осталось мест">ост: <%= Math.max(0, Number(j.headcount||0) - Number(j.accepted_count||0)) %></span>
+      <% } %>
+    </div>
+  </div>
+</div>
+

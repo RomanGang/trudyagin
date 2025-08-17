@@ -1,0 +1,36 @@
+<div class="container py-4">
+	<h1 class="h3 mb-4">Админка</h1>
+	<div class="row g-3 mb-4">
+		<div class="col-6 col-md-3">
+			<div class="card text-center">
+				<div class="card-body">
+					<div class="h4 mb-0"><%= usersCount %></div>
+					<div class="text-muted">Пользователи</div>
+				</div>
+			</div>
+		</div>
+		<div class="col-6 col-md-3">
+			<div class="card text-center">
+				<div class="card-body">
+					<div class="h4 mb-0"><%= jobsCount %></div>
+					<div class="text-muted">Заявки</div>
+				</div>
+			</div>
+		</div>
+	</div>
+
+	<h2 class="h5 mb-3">Последние заявки</h2>
+	<div class="list-group">
+		<% latestJobs.forEach(j => { %>
+			<a href="/jobs/<%= j.id %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+				<span><strong>#<%= j.id %></strong> — <%= j.title %></span>
+				<span class="badge bg-secondary"><%= (j.status||'open') === 'open' ? 'Открыта' : 'Закрыта' %></span>
+			</a>
+		<% }) %>
+	</div>
+
+	<div class="mt-4">
+		<a href="/admin/jobs" class="btn btn-primary">Перейти к модерации заявок</a>
+	</div>
+</div>
+

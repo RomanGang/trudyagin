@@ -1,0 +1,94 @@
+<div class="p-5 mb-4 hero home-hero">
+  <div class="container-fluid py-5">
+    <h1 class="display-6 fw-bold">Трудягин — работа и исполнители рядом</h1>
+    <p class="col-md-8 fs-5">Ежедневные и разовые работы, а также подработка на срок. Разнорабочие, грузчики, сварщики, маляры, клининг, комплектовщики — всё в одном месте.</p>
+    <a href="/jobs" class="btn btn-primary btn-lg">Смотреть заявки</a>
+    <% if (currentUser && currentUser.role === 'employer') { %>
+      <a href="/jobs/new" class="btn btn-outline-primary btn-lg ms-2">Создать заявку</a>
+    <% } %>
+  </div>
+  <form class="mt-3" action="/jobs" method="get" role="search" aria-label="Поиск на главной">
+    <div class="search-pill">
+      <div class="field">
+        <i class="bi bi-search icon"></i>
+        <input type="text" class="form-control" name="q" placeholder="Что ищем? (например, грузчик, сварка)">
+      </div>
+      <div class="field field--sm">
+        <i class="bi bi-geo-alt icon"></i>
+        <select name="city" class="form-select">
+          <option value="">Все города</option>
+          <% (cities||[]).forEach(function(c){ %>
+            <option value="<%= c %>" <%= (selectedCity===c) ? 'selected' : '' %>><%= c %></option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="field field--sm">
+        <i class="bi bi-grid icon"></i>
+        <select name="category" class="form-select">
+          <option value="">Категория</option>
+          <option>Разнорабочие</option>
+          <option>Грузчики</option>
+          <option>Сварщики</option>
+          <option>Маляры</option>
+          <option>Клининг</option>
+          <option>Сборщики</option>
+        </select>
+      </div>
+      <div class="field field--sm">
+        <i class="bi bi-calendar3 icon"></i>
+        <select name="schedule" class="form-select">
+          <option value="">График</option>
+          <option value="daily">Ежедневная</option>
+          <option value="weekly">Еженедельная</option>
+          <option value="one-time">Разовая</option>
+        </select>
+      </div>
+      <button class="btn btn-primary" type="submit">Найти</button>
+    </div>
+  </form>
+</div>
+
+<h3 class="mb-3">Свежие заявки</h3>
+<div class="row g-3">
+  <% latestJobs.forEach(j => { %>
+    <div class="col-md-4">
+      <%- include('partials/job-card', { j }) %>
+    </div>
+  <% }) %>
+  <% if (!latestJobs.length) { %>
+    <div class="col-12"><div class="alert alert-light border">Пока нет опубликованных заявок — <a href="/jobs">посмотреть все</a></div></div>
+  <% } %>
+</div>
+
+<h3 class="mt-5 mb-3">Топ исполнителей</h3>
+<div class="row g-3">
+  <% topWorkers.forEach(w => { %>
+    <div class="col-md-3">
+      <div class="card h-100">
+        <div class="card-body d-flex align-items-center gap-3">
+          <div class="flex-shrink-0">
+            <% if (w.profile_photo) { %>
+              <img src="<%= w.profile_photo %>" alt="" class="avatar-sm" style="width:56px;height:56px;">
+            <% } else { %>
+              <div class="chat-avatar" style="width:56px;height:56px;font-size:1.1rem;"><%= (w.name||'?').slice(0,1).toUpperCase() %></div>
+            <% } %>
+          </div>
+          <div class="flex-grow-1">
+            <h5 class="card-title mb-1"><a href="/profiles/<%= w.id %>" class="text-decoration-none"><%= w.name %></a></h5>
+            <div class="small text-muted mb-2">Рейтинг: <strong><%= (w.rating || 0).toFixed(1) %></strong> (<%= w.reviews_count %>)</div>
+            <div class="small"><%= (w.skills || '').slice(0, 120) %></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  <% }) %>
+  <% if (!topWorkers.length) { %>
+    <div class="col-12"><div class="alert alert-light border">Исполнители появятся после первых регистраций — <a href="/workers">каталог</a></div></div>
+  <% } %>
+</div>
+
+<div class="text-center mt-4">
+  <a class="btn btn-outline-primary" href="/workers">Смотреть всех исполнителей</a>
+  <a class="btn btn-outline-primary ms-2" href="/employers">Смотреть работодателей</a>
+  </div>
+

@@ -1,0 +1,103 @@
+<header class="navbar navbar-expand-lg navbar-light bg-white border-bottom sticky-top shadow-header">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="/">
+      <span class="badge bg-primary me-2">Т</span>
+      <strong class="d-none d-sm-inline">Трудягин</strong>
+    </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarsExample" aria-controls="navbarsExample" aria-expanded="false" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarsExample">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+        <li class="nav-item"><a class="nav-link <%= isActivePrefix('/jobs') ? 'active' : '' %>" href="/jobs">Заявки</a></li>
+        <li class="nav-item"><a class="nav-link <%= isActivePrefix('/workers') ? 'active' : '' %>" href="/workers">Исполнители</a></li>
+        <li class="nav-item"><a class="nav-link <%= isActivePrefix('/employers') ? 'active' : '' %>" href="/employers">Работодатели</a></li>
+        <li class="nav-item"><a class="nav-link <%= isActivePrefix('/about') ? 'active' : '' %>" href="/about">О сервисе</a></li>
+      </ul>
+      <div class="d-flex align-items-center">
+        <a href="/messages" class="btn btn-link position-relative" title="Сообщения" aria-label="Сообщения">
+          <i class="bi bi-chat-dots"></i>
+          <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle" data-msg-dot style="display:none;"><span class="visually-hidden">Новые сообщения</span></span>
+        </a>
+        <a href="/support" class="btn btn-outline-primary btn-sm ms-2" aria-label="Поддержка"><span class="d-none d-sm-inline">Поддержка</span><i class="bi bi-life-preserver d-sm-none"></i></a>
+        <button class="btn btn-outline-secondary btn-sm ms-2" id="themeToggle" type="button" title="Тема">
+          <i class="bi bi-moon-stars" data-icon-dark></i>
+          <i class="bi bi-sun d-none" data-icon-light></i>
+        </button>
+      </div>
+      <button type="button" class="btn btn-outline-primary btn-sm ms-2 d-none" data-install>Установить</button>
+      <ul class="navbar-nav ms-3 mb-2 mb-lg-0">
+        <% if (currentUser) { %>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false" id="userDropdown">
+              <%= currentUser.name %>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+              <% if (currentUser.role === 'admin') { %>
+                <li><a class="dropdown-item" href="/admin">Админка</a></li>
+                <li><hr class="dropdown-divider"></li>
+              <% } %>
+              <li><a class="dropdown-item" href="/profiles/<%= currentUser.id %>">Мой профиль</a></li>
+              <% if (currentUser.role === 'employer') { %>
+                <li><a class="dropdown-item" href="/jobs/new">Новая заявка</a></li>
+                <li><a class="dropdown-item" href="/profiles/<%= currentUser.id %>/my-jobs">Мои заявки</a></li>
+              <% } %>
+              <% if (currentUser.role === 'worker') { %>
+                <li><a class="dropdown-item" href="/profiles/<%= currentUser.id %>/my-applications">Мои отклики</a></li>
+              <% } %>
+              <li class="dropdown-item-text d-flex justify-content-between align-items-center">
+                <a class="text-decoration-none" href="/messages">Сообщения <span class="badge bg-primary ms-2" data-unread-badge><%= (typeof unreadCount !== 'undefined' ? unreadCount : 0) %></span></a>
+                <div class="form-check form-switch ms-3">
+                  <input class="form-check-input" type="checkbox" id="soundSwitch">
+                  <label class="form-check-label small" for="soundSwitch">Звук</label>
+                </div>
+              </li>
+              
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <form action="/auth/logout" method="post" class="px-3 py-1">
+                  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                  <button class="btn btn-link p-0">Выйти</button>
+                </form>
+              </li>
+            </ul>
+          </li>
+        <% } else { %>
+          <li class="nav-item"><a class="nav-link <%= isActivePrefix('/auth/login') ? 'active' : '' %>" href="/auth/login">Войти</a></li>
+          <li class="nav-item"><a class="nav-link <%= isActivePrefix('/auth/register') ? 'active' : '' %>" href="/auth/register">Регистрация</a></li>
+        <% } %>
+      </ul>
+    </div>
+  </div>
+</header>
+
+<script>
+  (function(){
+    document.addEventListener('DOMContentLoaded', function(){
+      try{
+        var btn=document.getElementById('themeToggle'); if(!btn) return;
+        var moon=btn.querySelector('[data-icon-dark]');
+        var sun=btn.querySelector('[data-icon-light]');
+        function current(){ try{ return localStorage.getItem('ui_theme')||'auto'; }catch(e){ return 'auto'; } }
+        function isDark(){
+          var mode=current();
+          if(mode==='dark') return true;
+          if(mode==='light') return false;
+          try{ return window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches; }catch(e){ return false; }
+        }
+        function syncIcons(){ try{ if(isDark()){ moon.classList.add('d-none'); sun.classList.remove('d-none'); } else { sun.classList.add('d-none'); moon.classList.remove('d-none'); } }catch(e){} }
+        syncIcons();
+        btn.addEventListener('click', function(){
+          try{
+            var mode=current();
+            var next = isDark() ? 'light' : 'dark';
+            localStorage.setItem('ui_theme', next);
+            if(next==='dark'){ document.body.classList.add('theme-dark'); } else { document.body.classList.remove('theme-dark'); }
+            syncIcons();
+          }catch(e){}
+        });
+      }catch(e){}
+    });
+  })();
+</script>
+

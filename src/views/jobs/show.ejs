@@ -1,0 +1,208 @@
+<div class="row">
+  <div class="col-md-8">
+    <div class="job-head mb-3">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <h1 class="title"><%= job.title %></h1>
+          <div class="meta small"><%= job.category %> • <%= job.city || job.location || 'Локация не указана' %> • <%= job.schedule === 'daily' ? 'Ежедневная' : job.schedule === 'weekly' ? 'Еженедельная' : 'Разовая' %></div>
+        </div>
+        <div class="text-end">
+          <div class="pill pill--primary"><%= job.rate_hour ? (job.rate_hour + ' ₽/час') : (job.rate_shift ? (job.rate_shift + ' ₽/смена') : 'Договорная') %></div>
+          <div class="mt-1"><span class="badge <%= (job.status||'open')==='open' ? 'bg-success' : 'bg-secondary' %>"><%= (job.status||'open')==='open' ? 'открыта' : 'закрыта' %></span></div>
+        </div>
+      </div>
+      <p class="mb-0 mt-3"><%= job.description %></p>
+      <% if (currentUser && currentUser.id === job.employer_id) { %>
+        <div class="mt-3">
+          <a href="/jobs/edit/<%= job.id %>" class="btn btn-sm btn-outline-primary">Редактировать</a>
+          <a href="/jobs/<%= job.id %>/audit" class="btn btn-sm btn-outline-secondary">История версий</a>
+        </div>
+      <% } %>
+    </div>
+    <div class="bg-white border rounded p-4">
+      <h2 class="h5">Отклики</h2>
+      <% if (currentUser && currentUser.id === job.employer_id) { %>
+        <div class="d-flex flex-wrap gap-2 mb-3 small">
+          <span class="badge bg-light text-dark">Нужно: <strong><%= job.headcount || 1 %></strong></span>
+          <span class="badge bg-light text-dark">Принято: <strong><%= typeof acceptedCount !== 'undefined' ? acceptedCount : apps.filter(a=>a.status==='accepted').length %></strong></span>
+          <span class="badge bg-light text-dark">В ожидании: <strong><%= typeof pendingCount !== 'undefined' ? pendingCount : apps.filter(a=>a.status==='pending').length %></strong></span>
+          <span class="badge bg-light text-dark">Осталось: <strong><%= Math.max(0, (typeof headcount!=='undefined' ? headcount : (job.headcount||1)) - (typeof acceptedCount!=='undefined' ? acceptedCount : apps.filter(a=>a.status==='accepted').length)) %></strong></span>
+        </div>
+        <form class="d-flex flex-wrap gap-2 mb-3" method="get" onsubmit="return true;">
+          <input type="hidden" name="t" value="apps">
+          <% const sf = (req && req.query && req.query.filter) || 'all'; %>
+          <a href="?filter=all#apps" class="btn btn-sm <%= sf==='all'?'btn-primary':'btn-outline-primary' %>">Все</a>
+          <a href="?filter=pending#apps" class="btn btn-sm <%= sf==='pending'?'btn-primary':'btn-outline-primary' %>">На рассмотрении</a>
+          <a href="?filter=accepted#apps" class="btn btn-sm <%= sf==='accepted'?'btn-primary':'btn-outline-success' %>">Принятые</a>
+          <a href="?filter=rejected#apps" class="btn btn-sm <%= sf==='rejected'?'btn-primary':'btn-outline-secondary' %>">Отклонённые</a>
+        </form>
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="ms-auto"></span>
+          <form method="post" action="/jobs/<%= job.id %>/applications/bulk/accept" class="d-inline">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <button class="btn btn-sm btn-success" <%= (typeof filled !== 'undefined' && filled) ? 'disabled' : '' %>>Принять всех доступных</button>
+          </form>
+          <form method="post" action="/jobs/<%= job.id %>/applications/bulk/reject" class="d-inline d-flex align-items-center gap-2">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <input type="text" name="reason" class="form-control form-control-sm" placeholder="Причина для всех" style="max-width: 220px;">
+            <button class="btn btn-sm btn-outline-secondary" onclick="return confirmBulkReject(this)">Отклонить все ожидания</button>
+          </form>
+        </div>
+        <script>
+          function confirmBulkReject(btn){
+            const form=btn.closest('form');
+            const input=form.querySelector('input[name=reason]');
+            if(!input.value.trim()){
+              return confirm('Отклонить все без указания причины?');
+            }
+            return true;
+          }
+        </script>
+      <% } %>
+      <% if (apps.length) { %>
+        <ul class="list-group list-group-flush" id="apps">
+          <% const sf = (req && req.query && req.query.filter) || 'all'; %>
+          <% apps.filter(a => sf==='all' ? true : a.status===sf).forEach(a => { %>
+            <li class="list-group-item">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <a href="/profiles/<%= a.worker_id %>"><strong><%= a.worker_name %></strong></a>
+                  <div class="small text-muted"><%= a.cover_letter || 'Без сопроводительного письма' %></div>
+                  <% if (a.status==='rejected' && a.rejection_reason) { %>
+                    <div class="small text-muted">Причина отказа: <%= a.rejection_reason %></div>
+                  <% } %>
+                </div>
+                <div class="ms-3 text-nowrap">
+                  <span class="badge bg-<%= a.status === 'accepted' ? 'success' : a.status === 'rejected' ? 'secondary' : 'warning text-dark' %>"><%= a.status === 'accepted' ? 'принято' : a.status === 'rejected' ? 'отклонено' : 'на рассмотрении' %></span>
+                </div>
+              </div>
+              <% if (currentUser && currentUser.id === job.employer_id && a.status === 'pending') { %>
+                <div class="mt-2 d-flex gap-2">
+                  <form method="post" action="/jobs/<%= job.id %>/applications/<%= a.id %>/status">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="accepted">
+                    <button class="btn btn-sm btn-success" <%= (typeof filled !== 'undefined' && filled) ? 'disabled' : '' %> aria-label="Принять отклик">Принять</button>
+                  </form>
+                  <form method="post" action="/jobs/<%= job.id %>/applications/<%= a.id %>/status" class="d-flex align-items-center gap-2">
+                    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                    <input type="hidden" name="status" value="rejected">
+                    <input type="text" name="reason" class="form-control form-control-sm js-reason" placeholder="Причина (необязательно)" style="max-width: 260px;">
+                    <button class="btn btn-sm btn-outline-secondary" onclick="return confirmReject(this)" aria-label="Отклонить отклик">Отклонить</button>
+                  </form>
+                </div>
+                <% if (typeof filled !== 'undefined' && filled) { %>
+                  <div class="small text-muted mt-1">Квота уже набрана</div>
+                <% } %>
+              <% } %>
+            </li>
+          <% }) %>
+        </ul>
+      <% } else { %>
+        <div class="alert alert-light border">Пока нет откликов</div>
+      <% } %>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="bg-white border rounded p-4 position-relative">
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "JobPosting",
+        "title": <%- JSON.stringify(job.title) %>,
+        "hiringOrganization": { "@type": "Organization", "name": <%- JSON.stringify(job.employer_name) %> },
+        "jobLocation": { "@type": "Place", "address": { "@type": "PostalAddress", "addressLocality": <%- JSON.stringify(job.city || job.location || '') %> } },
+        "datePosted": <%- JSON.stringify(job.created_at ? new Date(job.created_at).toISOString() : new Date().toISOString()) %>,
+        "description": <%- JSON.stringify(job.description) %>,
+        "employmentType": <%- JSON.stringify(job.schedule || 'TEMP') %>,
+        "validThrough": <%- JSON.stringify(job.work_date ? (job.work_date + 'T23:59:59') : '') %>
+      }
+      </script>
+      <div class="text-muted small">Работодатель</div>
+      <div class="d-flex align-items-center mt-1">
+        <div>
+          <a href="/profiles/<%= job.employer_id %>"><strong><%= job.employer_name %></strong></a>
+          <% if (currentUser && currentUser.id !== job.employer_id) { %>
+            <% /* Кнопка доступна только если отклик одобрен — подсказка, а проверка прав в роуте сообщений */ %>
+            <% const allowMessageHint = apps.some(a => a.worker_id === currentUser.id && a.status === 'accepted'); %>
+            <div class="mt-2">
+              <a href="/jobs/<%= job.id %>/chat/<%= job.employer_id %>" class="btn btn-outline-primary btn-sm mobile-full <%= allowMessageHint ? '' : 'disabled' %>" <%= allowMessageHint ? '' : 'tabindex=\"-1\" aria-disabled=\"true\"' %>>Написать работодателю</a>
+              <% if (!allowMessageHint) { %>
+                <div class="small text-muted mt-1">Кнопка активируется после одобрения вашего отклика</div>
+              <% } %>
+            </div>
+          <% } else if (!currentUser) { %>
+            <div class="mt-2 small text-muted">Войдите, чтобы связаться с работодателем</div>
+            <a class="btn btn-outline-primary btn-sm" href="/auth/login">Войти</a>
+          <% } %>
+        </div>
+      </div>
+      <div class="mt-3">
+        <div class="small text-muted">Город: <%= job.city || job.location || '—' %> <%= job.district ? '• Район: ' + job.district : '' %></div>
+        <div class="small text-muted">Нужно людей: <strong><%= job.headcount || 1 %></strong> • Статус: <span class="badge <%= (job.status||'open')==='open' ? 'bg-success' : 'bg-secondary' %>"><%= (job.status||'open')==='open' ? 'открыта' : 'закрыта' %></span></div>
+        <% if (job.rate_hour || job.rate_shift) { %>
+          <div class="small text-muted">Ставки: <%= job.rate_hour ? (job.rate_hour + ' ₽/час') : '' %> <%= job.rate_hour && job.rate_shift ? '•' : '' %> <%= job.rate_shift ? (job.rate_shift + ' ₽/смена') : '' %></div>
+        <% } %>
+        <% if (job.work_date || job.work_time_start || job.work_time_end) { %>
+          <div class="small text-muted">Когда: <%= job.work_date || 'дата не указана' %> <%= job.work_time_start ? ('• с ' + job.work_time_start) : '' %> <%= job.work_time_end ? ('до ' + job.work_time_end) : '' %></div>
+        <% } %>
+        <div class="small text-muted">Опубликовано: <%= job.created_at ? new Date(job.created_at).toLocaleDateString('ru-RU') : '—' %></div>
+        <div class="small text-muted">Просмотры: <strong><%= job.views || 0 %></strong></div>
+        <div class="small text-muted">Укомплектовано: <strong><%= typeof acceptedCount !== 'undefined' ? acceptedCount : apps.filter(a=>a.status==='accepted').length %></strong> из <strong><%= typeof headcount !== 'undefined' ? headcount : (job.headcount||1) %></strong></div>
+        <div class="small text-muted">Осталось мест: <strong><%= Math.max(0, (typeof headcount!=='undefined' ? headcount : (job.headcount||1)) - (typeof acceptedCount!=='undefined' ? acceptedCount : apps.filter(a=>a.status==='accepted').length)) %></strong></div>
+        <% if (typeof filled !== 'undefined' && filled) { %>
+          <div class="small text-muted mt-1">Набор укомплектован</div>
+        <% } %>
+      </div>
+      <% if (currentUser && currentUser.role === 'worker') { %>
+        <hr>
+        <% const isFilled = (typeof filled !== 'undefined' && filled); %>
+        <% if ((job.status || 'open') === 'open' && !isFilled) { %>
+          <h2 class="h6">Откликнуться</h2>
+          <div class="small text-muted mb-1">Осталось мест: <strong><%= Math.max(0, (typeof headcount!=='undefined' ? headcount : (job.headcount||1)) - (typeof acceptedCount!=='undefined' ? acceptedCount : apps.filter(a=>a.status==='accepted').length)) %></strong></div>
+          <form method="post" action="/jobs/<%= job.id %>/apply" class="mobile-sticky-bottom p-2 border rounded">
+            <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+            <textarea name="cover_letter" class="form-control mb-2" rows="3" placeholder="Коротко о себе"></textarea>
+            <button class="btn btn-primary w-100 mobile-full" aria-label="Отправить отклик">Отправить отклик</button>
+          </form>
+        <% } else { %>
+          <div class="alert alert-light border mt-3"><%= isFilled ? 'Квота заполнена — отклик недоступен' : 'Заявка закрыта — отклик недоступен' %></div>
+        <% } %>
+      <% } else if (currentUser && currentUser.role === 'employer' && currentUser.id === job.employer_id) { %>
+        <hr>
+        <form method="post" action="/jobs/<%= job.id %>/close" onsubmit="return confirm('Закрыть заявку?')">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-outline-secondary w-100 mobile-full" <%= (job.status==='closed') ? 'disabled' : '' %> aria-label="Закрыть заявку">Закрыть заявку</button>
+        </form>
+        <form method="post" action="/jobs/<%= job.id %>/delete" onsubmit="return confirm('Удалить заявку безвозвратно?')">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button class="btn btn-outline-danger w-100 mt-2 mobile-full" aria-label="Удалить заявку">Удалить заявку</button>
+        </form>
+      <% } else if (!currentUser) { %>
+        <hr>
+        <a href="/auth/login" class="btn btn-outline-primary w-100">Войдите, чтобы откликнуться</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Подтверждение отклонения без причины и сохранение ввода на время сессии
+  function confirmReject(btn){
+    const form=btn.closest('form');
+    const input=form.querySelector('.js-reason');
+    if(input){
+      try{ localStorage.setItem('last_reject_reason', input.value); }catch(e){}
+      if(!input.value.trim()){
+        return confirm('Отклонить без причины?');
+      }
+    }
+    return true;
+  }
+  (function(){
+    try{
+      const val=localStorage.getItem('last_reject_reason');
+      if(val){ document.querySelectorAll('.js-reason').forEach(i=>{ if(!i.value) i.value=val; }); }
+    }catch(e){}
+  })();
+</script>
+

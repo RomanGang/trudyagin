@@ -1,0 +1,22 @@
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Мои заявки</h1>
+</div>
+
+<% const cAll=myJobs.length; const cOpen=myJobs.filter(j=>(j.status||'open')==='open').length; const cClosed=myJobs.filter(j=>(j.status||'open')==='closed').length; const f=(req&&req.query&&req.query.filter)||'all'; %>
+<div class="btn-group mb-3" role="group">
+  <a href="?filter=all" class="btn btn-sm <%= f==='all'?'btn-primary':'btn-outline-primary' %>">Все (<%= cAll %>)</a>
+  <a href="?filter=open" class="btn btn-sm <%= f==='open'?'btn-primary':'btn-outline-success' %>">Открытые (<%= cOpen %>)</a>
+  <a href="?filter=closed" class="btn btn-sm <%= f==='closed'?'btn-primary':'btn-outline-secondary' %>">Закрытые (<%= cClosed %>)</a>
+</div>
+
+<div class="row g-3">
+  <% myJobs.filter(j => f==='all' ? true : ((j.status||'open')===f)).forEach(j => { %>
+    <div class="col-md-4">
+      <%- include('../partials/job-card', { j }) %>
+    </div>
+  <% }) %>
+  <% if (!myJobs.length) { %>
+    <div class="col-12"><div class="alert alert-light border">Пока нет опубликованных заявок — <a href="/jobs/new">создать</a></div></div>
+  <% } %>
+</div>

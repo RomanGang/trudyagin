@@ -1,0 +1,225 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div class="d-flex align-items-center gap-2">
+    <% if (other.profile_photo) { %>
+      <img src="<%= other.profile_photo %>" alt="" class="avatar-sm">
+    <% } else { %>
+      <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e9ecef;">
+        <span class="fw-bold text-muted"><%= (other.name||'?').slice(0,1).toUpperCase() %></span>
+      </div>
+    <% } %>
+    <h1 class="h5 mb-0">Диалог с <a href="/profiles/<%= other.id %>"><%= other.name %></a></h1>
+  </div>
+  <a class="btn btn-outline-secondary" href="/messages">Все диалоги</a>
+</div>
+
+<div id="chat" class="chat-wrap mb-1">
+  <% if (messages.length) { %>
+    <% messages.forEach(m => { %>
+      <div class="d-flex chat-row <%= m.from_user_id === currentUser.id ? 'justify-content-end' : 'justify-content-start' %> mb-2" data-created="<%= Number(m.created_at||0) %>">
+        <div class="chat-bubble <%= m.from_user_id === currentUser.id ? 'chat-bubble--me' : 'chat-bubble--other' %>">
+          <div class="chat-time"><%= new Date(Number(m.created_at||0)).toLocaleString('ru-RU') %></div>
+          <div class="chat-text"><%= m.text %></div>
+          <% if (m.attachment_url) { %>
+            <div class="mt-1">
+              <% if ((m.attachment_type||'').startsWith('image/')) { %>
+                <a href="<%= m.attachment_url %>" target="_blank"><img src="<%= m.attachment_url %>" alt="" class="img-fluid rounded" style="max-width:220px" loading="lazy"></a>
+              <% } else { %>
+                <a href="<%= m.attachment_url %>" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip"></i> <%= m.attachment_name || 'файл' %></a>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="alert alert-light border">Пока нет сообщений</div>
+  <% } %>
+</div>
+
+
+
+<form id="form" method="post" action="/messages/<%= other.id %>" class="mobile-sticky-bottom p-2 border rounded chat-inputbar" enctype="multipart/form-data" data-no-spinner>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="input-group">
+    <textarea id="input" name="text" class="form-control" rows="1" placeholder="Напишите сообщение..."></textarea>
+    <label class="btn btn-outline-secondary" title="Прикрепить файл">
+      <i class="bi bi-paperclip"></i>
+      <input type="file" name="file" class="d-none" accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </label>
+    <button class="btn btn-primary mobile-full">Отправить</button>
+  </div>
+</form>
+
+<script>
+  (function(){
+    const chat=document.getElementById('chat');
+    chat.scrollTop=chat.scrollHeight;
+    const input=document.getElementById('input');
+    const form=document.getElementById('form');
+    
+    // Авто‑изменение высоты поля ввода
+    function autoResize(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight, 160)+'px'; }
+    input.addEventListener('input', autoResize);
+    // отправка сигнала "печатаю" для собеседника (с троттлингом)
+    let __lastTyping = 0;
+    input.addEventListener('input', function(){
+      const now = Date.now();
+      if (now - __lastTyping > 1200) {
+        __lastTyping = now;
+        try{ fetch('/messages/<%= other.id %>/typing', { method: 'POST', headers: { 'Accept': 'application/json' }, credentials: 'same-origin' }); }catch(e){}
+      }
+    });
+    // убираем локальный индикатор печати — показывать его самому себе не нужно
+    input.addEventListener('keydown', function(e){
+      if(e.key==='Enter' && !e.ctrlKey){
+        e.preventDefault();
+        const fd=new FormData(form);
+        sendAjax(fd);
+      }
+      if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); const s=this.selectionStart; this.value=this.value.slice(0,s)+'\n'+this.value.slice(this.selectionEnd); this.selectionStart=this.selectionEnd=s+1; }
+    });
+    // Poll for new messages
+    let lastTs = <%= typeof lastTs !== 'undefined' ? lastTs : 0 %>;
+    function appendMessageDom(m, opts){
+      if (m && m.id && chat.querySelector('[data-mid="'+m.id+'"]')) return null;
+      const wrap=document.createElement('div');
+      if (m && m.id) wrap.setAttribute('data-mid', String(m.id));
+      try { wrap.setAttribute('data-created', String(m.created_at || Date.now())); } catch(e){}
+      if (opts && opts.optimistic) wrap.setAttribute('data-opt', '1');
+      wrap.className='d-flex '+(m.from_user_id === <%= currentUser.id %> ? 'justify-content-end' : 'justify-content-start')+' mb-2';
+      let attach='';
+      if(m.attachment_url){
+        if((m.attachment_type||'').startsWith('image/')){
+          attach = '<div class="mt-1"><a href="'+m.attachment_url+'" target="_blank"><img src="'+m.attachment_url+'" alt="" class="img-fluid rounded" style="max-width:220px" loading="lazy"></a></div>';
+        } else {
+          const n = m.attachment_name || 'файл';
+          attach = '<div class="mt-1"><a href="'+m.attachment_url+'" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip"></i> '+n+'</a></div>';
+        }
+      }
+      const stat = (opts && opts.optimistic && opts.hasFile) ? '<div class="chat-status small text-muted mt-1"><span class="spinner-border spinner-border-sm me-1"></span>Загрузка вложения…</div>' : '';
+      const left = (m.from_user_id !== <%= currentUser.id %>);
+      const avatar = left ? `<div class="side-avatar left">${(other.profile_photo?`<img src="${other.profile_photo}" class="avatar-sm">`:`<div class=\"chat-avatar\">${(other.name||'?').slice(0,1).toUpperCase()}</div>`)}</div>` : '';
+      const meAvatar = !left ? `<div class="side-avatar right"><% if (currentUser.profile_photo) { %><img src="<%= currentUser.profile_photo %>" class="avatar-sm"><% } else { %><div class="chat-avatar"><%= (currentUser.name||'?').slice(0,1).toUpperCase() %></div><% } %></div>` : '';
+      wrap.innerHTML= (left?avatar:'') + '<div class="chat-bubble '+(m.from_user_id === <%= currentUser.id %> ? 'chat-bubble--me' : 'chat-bubble--other')+'">\
+        <div class="chat-time">'+new Date(Number(m.created_at||Date.now())).toLocaleString('ru-RU')+'</div>\
+        <div class="chat-text"></div>'+attach+stat+'\
+      </div>' + (!left?meAvatar:'');
+      wrap.querySelector('.chat-text').textContent=m.text||'';
+      chat.appendChild(wrap);
+      chat.scrollTop=chat.scrollHeight;
+      return wrap;
+    }
+    async function refresh(){
+      try{
+        const r = await fetch('/messages/<%= other.id %>/json?after='+lastTs, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+        if(!r.ok) return; const data = await r.json();
+        if (data && data.refresh) { await fetch('/api/csrf',{credentials:'same-origin'}); window.location.reload(); return; }
+        if(Array.isArray(data.messages) && data.messages.length){
+          data.messages.forEach(m=>{ appendMessageDom(m); });
+          chat.scrollTop=chat.scrollHeight;
+        }
+        if(data.now) lastTs = data.now;
+        // read receipts (упрощённо): добавляем метку «прочитано» к последним своим сообщениям
+        if(typeof data.lastReadByOther==='number' && data.lastReadByOther>0){
+          const rows = Array.from(chat.querySelectorAll('[data-created]'));
+          const eligible = rows
+            .filter(r => !!r.querySelector('.chat-bubble--me'))
+            .filter(r => Number(r.getAttribute('data-created')||0) <= data.lastReadByOther);
+          if (eligible.length){
+            const lastRow = eligible[eligible.length-1];
+            const bubble = lastRow.querySelector('.chat-bubble--me');
+            if (bubble && !bubble.querySelector('.read-mark')){
+              const mark=document.createElement('div'); mark.className='read-mark small text-muted'; mark.textContent='прочитано';
+              bubble.appendChild(mark);
+            }
+          }
+        }
+        // typing indicator from other
+        if (data && data.typing) {
+          let tip = document.getElementById('typing-ind');
+          if (!tip) {
+            tip = document.createElement('div'); tip.id='typing-ind'; tip.className='small text-muted ms-1 mb-2'; tip.textContent='Печатает…';
+            chat.parentElement.insertBefore(tip, chat.nextSibling);
+          }
+          tip.style.display='';
+          setTimeout(function(){ try{ tip.style.display='none'; }catch(e){} }, 1700);
+        }
+        // Update unread badge in header if present
+        if(typeof data.unread==='number'){
+          const b=document.querySelector('[data-unread-badge]');
+          if(b) b.textContent=String(data.unread);
+        }
+      }catch(e){}
+    }
+    setInterval(refresh, 2500);
+    // Sound notification toggle
+    let soundEnabled = false;
+    try { soundEnabled = localStorage.getItem('chat_sound') !== 'off'; } catch(e){}
+    const audio = new Audio('data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA...'); // короткий бип
+    let lastCount = 0;
+    async function refreshWithSound(){
+      const before = chat.querySelectorAll('.chat-bubble').length;
+      await refresh();
+      const after = chat.querySelectorAll('.chat-bubble').length;
+      if (soundEnabled && after > before) { try { audio.currentTime=0; audio.play(); } catch(e){} }
+    }
+    setInterval(refreshWithSound, 4000);
+    // AJAX send with fresh CSRF each time; retry once if needed
+    // drag & drop upload
+    chat.addEventListener('dragover', function(e){ e.preventDefault(); chat.classList.add('border-primary'); });
+    chat.addEventListener('dragleave', function(e){ e.preventDefault(); chat.classList.remove('border-primary'); });
+    chat.addEventListener('drop', function(e){
+      e.preventDefault(); chat.classList.remove('border-primary');
+      const dt=e.dataTransfer; if(!dt || !dt.files || !dt.files.length) return;
+      const fi=document.createElement('input'); fi.type='file'; fi.name='file';
+      const fd=new FormData(form); Array.from(dt.files).slice(0,1).forEach(f=>fd.set('file', f));
+      sendAjax(fd);
+    });
+
+    async function sendAjax(fd){
+      try{
+        // Пустые сообщения без файла не отправляем
+        const hasText = (fd.get('text')||'').toString().trim().length>0;
+        const hasFile = !!fd.get('file');
+        if(!hasText && !hasFile) return;
+        const btn = form.querySelector('button[type="submit"], button:not([type])');
+        if (btn) { try { btn.disabled = true; } catch(e){} }
+        async function sendOnce(){
+          let token=null;
+          try{
+            const t=await fetch('/api/csrf', { credentials:'same-origin' }).then(r=>r.json()).catch(()=>({token:null}));
+            token = t && t.token ? t.token : null;
+            if (token) fd.set('_csrf', token);
+          }catch(e){}
+          const headers = { 'Accept': 'application/json' };
+          if (token) headers['CSRF-Token'] = token;
+          const resp=await fetch(form.action, { method:'POST', body: fd, headers, credentials: 'same-origin' });
+          let data=null; try{ data=await resp.json(); }catch(_e){}
+          return { resp, data };
+        }
+        // Оптимистично добавляем свой пузырь
+        const optimistic = { from_user_id: <%= currentUser.id %>, created_at: Date.now(), text: (fd.get('text')||'').toString() };
+        appendMessageDom(optimistic, { optimistic: true });
+        input.value=''; input.style.height='auto';
+        let { resp, data } = await sendOnce();
+        if (!resp.ok || (data && data.refresh)) {
+          await fetch('/api/csrf', { credentials:'same-origin' });
+          ({ resp, data } = await sendOnce());
+        }
+        // очистить выбранный файл, чтобы не отправлялся повторно при следующем сообщении
+        try { const fi=form.querySelector('input[name="file"]'); if (fi) fi.value=''; } catch(e){}
+        // после ответа просто обновим историю, чтобы подтянуть серверные данные/вложения
+        await refresh();
+        try { chat.querySelectorAll('[data-opt="1"]').forEach(n=>n.remove()); } catch(e) {}
+        if (btn) { try { btn.disabled = false; } catch(e){} }
+      }catch(e){ try{ window.location.reload(); }catch(_){} }
+    }
+
+    form.addEventListener('submit', async function(ev){
+      ev.preventDefault();
+      const fd=new FormData(form);
+      await sendAjax(fd);
+    });
+  })();
+</script>
+

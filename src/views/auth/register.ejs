@@ -1,0 +1,131 @@
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Регистрация</h1>
+        <form method="post" action="/auth/register">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Кто вы?</label>
+              <select class="form-select" name="role" required>
+                <option value="worker">Я рабочий</option>
+                <option value="employer">Я работодатель</option>
+              </select>
+            </div>
+            <div class="col-md-6 employer-only" style="display:none;">
+              <label class="form-label">Компания (если есть)</label>
+              <input type="text" name="company" class="form-control" placeholder="Название компании" autocomplete="organization">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Имя</label>
+              <input type="text" name="name" class="form-control" required autocomplete="name">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Email</label>
+              <input type="email" name="email" class="form-control" required inputmode="email" autocomplete="email">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Телефон</label>
+              <input type="tel" name="phone" class="form-control" placeholder="+7 ..." inputmode="tel" autocomplete="tel">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Город</label>
+              <input type="text" name="city" class="form-control" list="cities" placeholder="Например, Москва" autocomplete="address-level2">
+              <datalist id="cities">
+                <option value="Москва"></option>
+                <option value="Санкт-Петербург"></option>
+                <option value="Новосибирск"></option>
+                <option value="Екатеринбург"></option>
+                <option value="Казань"></option>
+                <option value="Нижний Новгород"></option>
+                <option value="Челябинск"></option>
+                <option value="Самара"></option>
+                <option value="Омск"></option>
+                <option value="Ростов-на-Дону"></option>
+              </datalist>
+            </div>
+            <div class="col-md-6 worker-only" style="display:none;">
+              <label class="form-label">Пол (для рабочих)</label>
+              <select name="gender" class="form-select">
+                <option value="">Не указывать</option>
+                <option value="male">Мужской</option>
+                <option value="female">Женский</option>
+              </select>
+            </div>
+            <div class="col-md-6 worker-only" style="display:none;">
+              <label class="form-label">Возраст (для рабочих)</label>
+              <input type="number" min="16" max="100" name="age" class="form-control" placeholder="например, 28">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Пароль</label>
+              <input type="password" name="password" class="form-control" required autocomplete="new-password">
+            </div>
+            <div class="col-12 worker-only" style="display:none;">
+              <label class="form-label">Навыки</label>
+              <div class="row g-2">
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Разнорабочие" id="skill1">
+                    <label class="form-check-label" for="skill1">Разнорабочие</label>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Грузчики" id="skill2">
+                    <label class="form-check-label" for="skill2">Грузчики</label>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Сварщики" id="skill3">
+                    <label class="form-check-label" for="skill3">Сварщики</label>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Маляры" id="skill4">
+                    <label class="form-check-label" for="skill4">Маляры</label>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Клининг" id="skill5">
+                    <label class="form-check-label" for="skill5">Клининг</label>
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox" name="skills[]" value="Сборщики" id="skill6">
+                    <label class="form-check-label" for="skill6">Сборщики</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="col-12">
+              <label class="form-label">О себе / О компании</label>
+              <textarea name="about" class="form-control" rows="3"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary w-100 mt-3">Создать аккаунт</button>
+        </form>
+        <div class="text-center mt-3">
+          Уже есть аккаунт? <a href="/auth/login">Войдите</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  const role = document.querySelector('select[name=role]');
+  const emp = document.querySelector('.employer-only');
+  const workerFields = document.querySelectorAll('.worker-only');
+  function toggle(){ emp.style.display = role.value === 'employer' ? '' : 'none'; }
+  function toggleWorker(){ workerFields.forEach(el => el.style.display = role.value === 'worker' ? '' : 'none'); }
+  role.addEventListener('change', () => { toggle(); toggleWorker(); });
+  toggle(); toggleWorker();
+});
+</script>
+

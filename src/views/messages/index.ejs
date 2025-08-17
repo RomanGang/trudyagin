@@ -1,0 +1,127 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Сообщения</h1>
+</div>
+
+<form class="mb-3" method="get" action="/messages" role="search" aria-label="Поиск по диалогам">
+  <div class="search-pill" id="msgFilters">
+    <div class="field">
+      <i class="bi bi-search icon"></i>
+      <input class="form-control" name="q" placeholder="Поиск по имени или сообщениям" value="<%= (req && req.query && req.query.q) || '' %>">
+    </div>
+    <div class="field field--sm">
+      <i class="bi bi-people icon"></i>
+      <select name="role" class="form-select">
+        <option value="">Все</option>
+        <option value="worker" <%= (req && req.query && req.query.role==='worker') ? 'selected' : '' %>>Исполнители</option>
+        <option value="employer" <%= (req && req.query && req.query.role==='employer') ? 'selected' : '' %>>Работодатели</option>
+      </select>
+      <i class="bi bi-caret-down-fill caret"></i>
+    </div>
+    <div class="field field--sm">
+      <i class="bi bi-envelope icon"></i>
+      <select name="only" class="form-select">
+        <option value="">Все диалоги</option>
+        <option value="unread" <%= (req && req.query && req.query.only==='unread') ? 'selected' : '' %>>Непрочитанные</option>
+      </select>
+      <i class="bi bi-caret-down-fill caret"></i>
+    </div>
+    <button class="btn btn-primary">Найти</button>
+  </div>
+  </form>
+
+<div class="bg-white border rounded chat-list" id="threadsList">
+  <% if (threads.length) { %>
+    <% threads.forEach(t => { %>
+      <a href="/messages/<%= t.other.id %>" class="item" data-name="<%- (t.other.name||'').toLowerCase() %>" data-last="<%- (t.last && t.last.text || '').toLowerCase() %>" data-role="<%- t.other.role || '' %>" data-unread="<%- t.unread || 0 %>">
+        <div class="avatar">
+          <% if (t.other.profile_photo) { %>
+            <img src="<%= t.other.profile_photo %>" alt="" class="avatar-sm">
+          <% } else { %>
+            <%= (t.other.name||'?').slice(0,1).toUpperCase() %>
+          <% } %>
+        </div>
+        <div>
+          <div class="name"><%= t.other.name %> <span class="badge rounded-pill <%= t.other.role==='worker' ? 'bg-light text-dark' : 'bg-primary' %> ms-1"><%= t.other.role==='worker' ? 'исполнитель' : 'работодатель' %></span></div>
+          <div class="last <%= t.unread ? '' : 'text-muted' %>"><%= t.last ? (t.last.text||'').slice(0,90) : 'Пока нет сообщений' %></div>
+        </div>
+        <div class="meta">
+          <% if (t.last) { %><div><%= new Date(t.last.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) %></div><% } %>
+          <% if (t.unread) { %><div class="unread"><%= t.unread %></div><% } %>
+        </div>
+      </a>
+    <% }) %>
+  <% } else { %>
+    <div class="p-4 text-muted">Пока нет переписок</div>
+  <% } %>
+</div>
+
+<script>
+  (function(){
+    const form = document.querySelector('form[aria-label="Поиск по диалогам"]');
+    if(!form) return;
+    const q = form.querySelector('input[name="q"]');
+    let t;
+    function submitNow(){ form.submit(); }
+    function debounced(){ clearTimeout(t); t = setTimeout(submitNow, 350); }
+    if(q){ q.addEventListener('input', debounced); }
+    form.querySelectorAll('select').forEach(s=>{
+      s.addEventListener('change', submitNow);
+    });
+  })();
+  // Клиентская фильтрация для мгновенного отклика UI
+  (function(){
+    const container = document.getElementById('threadsList');
+    const form = document.querySelector('form[aria-label="Поиск по диалогам"]');
+    if(!container || !form) return;
+    const qEl = form.querySelector('input[name="q"]');
+    const roleEl = form.querySelector('select[name="role"]');
+    const onlyEl = form.querySelector('select[name="only"]');
+    const items = Array.from(container.querySelectorAll('.item'));
+    function apply(){
+      const q = (qEl.value||'').toLowerCase().trim();
+      const role = (roleEl.value||'').trim();
+      const only = (onlyEl.value||'').trim();
+      let visible = 0;
+      items.forEach(a=>{
+        const name = a.dataset.name||'';
+        const last = a.dataset.last||'';
+        const r = a.dataset.role||'';
+        const unread = Number(a.dataset.unread||0);
+        let ok = true;
+        if(q) ok = ok && (name.includes(q) || last.includes(q));
+        if(role) ok = ok && (r === role);
+        if(only==='unread') ok = ok && unread>0;
+        a.style.display = ok ? '' : 'none';
+        if(ok) visible++;
+      });
+      // пустое состояние
+      let empty = container.querySelector('.empty-placeholder');
+      if(!visible){
+        if(!empty){ empty = document.createElement('div'); empty.className='p-4 text-muted empty-placeholder'; empty.textContent='Ничего не найдено по фильтрам'; container.appendChild(empty); }
+      }else if(empty){ empty.remove(); }
+    }
+    ['input','change'].forEach(ev=>{ qEl.addEventListener(ev, apply); roleEl.addEventListener('change', apply); onlyEl.addEventListener('change', apply); });
+    apply();
+  })();
+  </script>
+
+<div class="section-title">Разрешённые чаты по заявкам</div>
+<div class="list-group">
+  <% const allowed = (typeof listAcceptedChatsForUser !== 'undefined' ? listAcceptedChatsForUser : []) %>
+  <% if (allowed.length) { %>
+    <% allowed.forEach(c => { %>
+      <a href="/jobs/<%= c.job_id %>/chat/<%= c.other_user.id %>" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+        <div>
+          <div><strong><%= c.job_title %></strong></div>
+          <div class="small text-muted">Собеседник: <%= c.other_user.name %> (<%= c.other_user.role === 'worker' ? 'исполнитель' : 'работодатель' %>)</div>
+        </div>
+        <% if (c.unread) { %>
+          <span class="badge bg-primary"><%= c.unread %></span>
+        <% } %>
+      </a>
+    <% }) %>
+  <% } else { %>
+    <div class="alert alert-light border">Пока нет разрешённых чатов</div>
+  <% } %>
+</div>
+

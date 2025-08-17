@@ -1,0 +1,199 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Заявки</h1>
+  <% if (currentUser && currentUser.role === 'employer') { %>
+    <a href="/jobs/new" class="btn btn-primary">Новая заявка</a>
+  <% } %>
+    <div class="d-flex ms-auto align-items-center">
+      <div class="btn-group btn-group-sm view-toggle" role="group" aria-label="Вид">
+        <button type="button" class="btn btn-outline-secondary" id="jobsViewGrid" title="Сетка"><i class="bi bi-grid-3x3-gap"></i></button>
+        <button type="button" class="btn btn-outline-secondary" id="jobsViewList" title="Список"><i class="bi bi-list"></i></button>
+      </div>
+    </div>
+  </div>
+
+<!-- Поиск: капсула -->
+<form class="mb-2" action="/jobs" method="get" role="search" aria-label="Быстрый поиск заявок">
+  <div class="search-pill">
+    <div class="field">
+      <i class="bi bi-search icon"></i>
+      <input class="form-control" name="q" placeholder="Поиск" value="<%= (req && req.query && req.query.q) || '' %>">
+    </div>
+    <div class="field field--sm">
+      <i class="bi bi-geo-alt icon"></i>
+      <select name="city" class="form-select">
+        <option value="">Все города</option>
+        <% (cities||[]).forEach(function(c){ %>
+          <option value="<%= c %>" <%= (req.query && req.query.city===c) ? 'selected' : '' %>><%= c %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="field field--sm">
+      <i class="bi bi-grid icon"></i>
+      <select name="category" class="form-select">
+        <option value="">Категория</option>
+        <option <%= (req.query && req.query.category==='Разнорабочие') ? 'selected' : '' %>>Разнорабочие</option>
+        <option <%= (req.query && req.query.category==='Грузчики') ? 'selected' : '' %>>Грузчики</option>
+        <option <%= (req.query && req.query.category==='Сварщики') ? 'selected' : '' %>>Сварщики</option>
+        <option <%= (req.query && req.query.category==='Маляры') ? 'selected' : '' %>>Маляры</option>
+        <option <%= (req.query && req.query.category==='Клининг') ? 'selected' : '' %>>Клининг</option>
+        <option <%= (req.query && req.query.category==='Сборщики') ? 'selected' : '' %>>Сборщики</option>
+      </select>
+    </div>
+    <div class="field field--sm">
+      <i class="bi bi-calendar3 icon"></i>
+      <select name="schedule" class="form-select">
+        <option value="" <%= (req.query && !req.query.schedule) ? 'selected' : '' %>>График</option>
+        <option value="daily" <%= (req.query && req.query.schedule==='daily') ? 'selected' : '' %>>Ежедневная</option>
+        <option value="weekly" <%= (req.query && req.query.schedule==='weekly') ? 'selected' : '' %>>Еженедельная</option>
+        <option value="one-time" <%= (req.query && req.query.schedule==='one-time') ? 'selected' : '' %>>Разовая</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" type="submit">Найти</button>
+  </div>
+</form>
+
+<!-- Кнопка доп. фильтров -->
+<div class="mb-2">
+  <button class="btn btn-outline-primary" type="button" data-bs-toggle="collapse" data-bs-target="#filtersBox" aria-expanded="false" aria-controls="filtersBox">Доп. фильтры</button>
+</div>
+
+<!-- Дополнительные фильтры (одна секция для всех экранов) -->
+<div id="filtersBox" class="collapse mt-2">
+  <form class="row g-2" method="get" role="search" aria-label="Дополнительные фильтры заявок">
+    <!-- переносим значения из верхней капсулы -->
+    <input type="hidden" name="q" value="<%= (req && req.query && req.query.q) || '' %>">
+    <input type="hidden" name="city" value="<%= (req && req.query && req.query.city) || '' %>">
+    <input type="hidden" name="category" value="<%= (req && req.query && req.query.category) || '' %>">
+    <input type="hidden" name="schedule" value="<%= (req && req.query && req.query.schedule) || '' %>">
+
+    <div class="col-sm-6 col-md-3"><input class="form-control" name="district" placeholder="Район" value="<%= (req.query && req.query.district) || '' %>"></div>
+    <div class="col-sm-6 col-md-3">
+      <select name="status" class="form-select">
+        <option value="open" <%= (!req.query || !req.query.status || req.query.status==='open') ? 'selected' : '' %>>Открытые</option>
+        <option value="closed" <%= (req.query && req.query.status==='closed') ? 'selected' : '' %>>Закрытые</option>
+        <option value="all" <%= (req.query && req.query.status==='all') ? 'selected' : '' %>>Все</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <select name="rate_type" class="form-select">
+        <option value="">Оплата</option>
+        <option value="hour" <%= (req.query && req.query.rate_type==='hour') ? 'selected' : '' %>>Почасовая</option>
+        <option value="shift" <%= (req.query && req.query.rate_type==='shift') ? 'selected' : '' %>>За смену</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-2"><input type="number" min="0" class="form-control" name="rate_min" placeholder="От" value="<%= (req.query && req.query.rate_min) || '' %>"></div>
+    <div class="col-sm-6 col-md-2"><input type="number" min="0" class="form-control" name="rate_max" placeholder="До" value="<%= (req.query && req.query.rate_max) || '' %>"></div>
+    <div class="col-sm-6 col-md-3">
+      <select name="when" class="form-select">
+        <option value="">Дата</option>
+        <option value="today" <%= (req.query && req.query.when==='today') ? 'selected' : '' %>>Сегодня</option>
+        <option value="tomorrow" <%= (req.query && req.query.when==='tomorrow') ? 'selected' : '' %>>Завтра</option>
+        <option value="weekend" <%= (req.query && req.query.when==='weekend') ? 'selected' : '' %>>Выходные</option>
+      </select>
+    </div>
+    <div class="col-sm-6 col-md-3">
+      <select name="sort" class="form-select">
+        <option value="newest" <%= (!req.query || !req.query.sort || req.query.sort==='newest') ? 'selected' : '' %>>Сначала новые</option>
+        <option value="budget_desc" <%= (req.query && req.query.sort==='budget_desc') ? 'selected' : '' %>>Цена ↓</option>
+        <option value="budget_asc" <%= (req.query && req.query.sort==='budget_asc') ? 'selected' : '' %>>Цена ↑</option>
+      </select>
+    </div>
+    <div class="col-6 d-grid"><button class="btn btn-primary">Показать</button></div>
+    <div class="col-6 d-grid"><a href="/jobs" class="btn btn-outline-secondary">Сбросить</a></div>
+  </form>
+</div>
+
+<% if (typeof pagination !== 'undefined' && pagination.pages > 1) { %>
+  <nav class="mt-3" aria-label="Навигация по страницам">
+    <ul class="pagination">
+      <% const qsp = new URLSearchParams(req.query||{}); %>
+      <% function link(p){ const sp=new URLSearchParams(qsp); sp.set('page', p); return '/jobs?'+sp.toString(); } %>
+      <li class="page-item <%= pagination.page<=1?'disabled':'' %>"><a class="page-link" href="<%= link(Math.max(1,pagination.page-1)) %>">Назад</a></li>
+      <% for (let p=1; p<=pagination.pages && p<=10; p++){ %>
+        <li class="page-item <%= p===pagination.page?'active':'' %>"><a class="page-link" href="<%= link(p) %>"><%= p %></a></li>
+      <% } %>
+      <li class="page-item <%= pagination.page>=pagination.pages?'disabled':'' %>"><a class="page-link" href="<%= link(Math.min(pagination.pages,pagination.page+1)) %>">Вперёд</a></li>
+    </ul>
+  </nav>
+<% } %>
+
+<!-- Форма для десктопа перенесена в секцию "Доп. фильтры" выше -->
+
+<div class="row g-3" id="jobsWrap" data-view="grid">
+  <% // Быстрые фильтры-чипсы %>
+  <div class="col-12 d-flex flex-wrap gap-2 mb-2">
+    <a class="chip" href="/jobs?when=today"><i class="bi bi-sun"></i>Сегодня</a>
+    <a class="chip" href="/jobs?when=tomorrow"><i class="bi bi-calendar-event"></i>Завтра</a>
+    <a class="chip" href="/jobs?when=weekend"><i class="bi bi-calendar-week"></i>Выходные</a>
+    <a class="chip" href="/jobs?rate_type=hour"><i class="bi bi-clock"></i>Почасовая</a>
+    <a class="chip" href="/jobs?rate_type=shift"><i class="bi bi-moon"></i>За смену</a>
+  </div>
+  <% jobs.forEach(j => { %>
+    <div class="col-sm-6 col-lg-4 job-col">
+      <%- include('../partials/job-card', { j }) %>
+    </div>
+  <% }) %>
+  <% if (!jobs.length) { %>
+    <div class="col-12"><div class="alert alert-light border">Ничего не найдено — посмотрите <a href="/jobs">все заявки</a> или измените фильтры</div></div>
+  <% } %>
+</div>
+
+<script>
+  // Сохранение фильтров в localStorage и восстановление
+  (function(){
+    // View toggle
+    const KEY='jobs_view';
+    const wrap=document.getElementById('jobsWrap');
+    const bG=document.getElementById('jobsViewGrid');
+    const bL=document.getElementById('jobsViewList');
+    function apply(v){
+      if(!wrap) return;
+      wrap.setAttribute('data-view', v==='list'?'list':'grid');
+      try{
+        if(bG) bG.classList.toggle('active', v!=='list');
+        if(bL) bL.classList.toggle('active', v==='list');
+      }catch(e){}
+    }
+    try{ apply(localStorage.getItem(KEY)||'grid'); }catch(e){}
+    bG?.addEventListener('click', function(){ try{ localStorage.setItem(KEY,'grid'); apply('grid'); }catch(e){} });
+    bL?.addEventListener('click', function(){ try{ localStorage.setItem(KEY,'list'); apply('list'); }catch(e){} });
+
+    const FILTERS_KEY='jobs_filters';
+    const form=document.querySelector('form[role="search"][aria-label^="Фильтр заявок"]') || document.querySelector('#filtersBox form');
+    if(!form) return;
+    try{
+      const saved = JSON.parse(localStorage.getItem(FILTERS_KEY)||'{}');
+      const params = new URLSearchParams(window.location.search);
+      // если в URL параметров мало — восстановим из localStorage
+      if(params.toString().length<3){ Object.entries(saved).forEach(([k,v])=>{ if(form.elements[k] && !form.elements[k].value) form.elements[k].value=v; }); }
+      form.addEventListener('input', function(){
+        const data={}; Array.from(form.elements).forEach(el=>{ if(el.name) data[el.name]=el.value; });
+        localStorage.setItem(FILTERS_KEY, JSON.stringify(data));
+      });
+    }catch(e){}
+  })();
+  // Load more for jobs
+  (function(){
+    const wrap=document.getElementById('jobsWrap');
+    const pager = <%- JSON.stringify(typeof pagination !== 'undefined' ? pagination : { page:1, pages:1 }) %>;
+    let page = pager.page;
+    if (pager.pages>page){
+      const moreBtn = document.createElement('button');
+      moreBtn.className='btn btn-outline-primary mt-3'; moreBtn.textContent='Показать ещё';
+      wrap.parentElement.appendChild(moreBtn);
+      moreBtn.addEventListener('click', async function(){
+        try{
+          const url = new URL(window.location.href); url.searchParams.set('page', String(page+1));
+          const r = await fetch(url.toString(), { headers: { 'Accept':'text/html' } });
+          const html = await r.text();
+          const div = document.createElement('div'); div.innerHTML = html;
+          const next = div.querySelector('#jobsWrap');
+          const items = next ? Array.from(next.children) : [];
+          items.forEach(el=>wrap.appendChild(el));
+          page += 1; if(page>=pager.pages) moreBtn.remove();
+        }catch(e){ moreBtn.remove(); }
+      });
+    }
+  })();
+</script>
+

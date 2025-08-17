@@ -1,0 +1,249 @@
+<% const skillsArr = (user.skills || '').split(',').map(s => s.trim()).filter(Boolean); %>
+<% const ratingVal = Number(user.rating || 0); %>
+<% const rCounts = [0,0,0,0,0]; (reviews||[]).forEach(r=>{ var n = Math.max(1, Math.min(5, Number(r.rating)||0)); rCounts[n-1]++; }); var rTotal = (reviews||[]).length; %>
+
+<div class="row profile-mobile">
+  <div class="col-md-8">
+    <div class="profile-head mb-3">
+      <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+        <div class="d-flex gap-3 align-items-center flex-grow-1">
+          <% if (user.profile_photo) { %>
+            <img src="<%= user.profile_photo %>" alt="Фото профиля" class="avatar-lg" loading="lazy">
+          <% } else { %>
+            <img src="/static/img/default-avatar.svg" alt="Фото профиля" class="avatar-lg" loading="lazy">
+          <% } %>
+          <div class="flex-grow-1">
+            <h1 class="name mb-1 d-flex align-items-center gap-2"><%= user.name %> <span class="badge bg-success">онлайн</span></h1>
+            <div class="meta small"><%= user.city || 'Город не указан' %></div>
+            <div class="d-flex align-items-center gap-2 mt-1">
+              <div class="text-warning">
+                <% for (let i=1;i<=5;i++){ %>
+                  <i class="bi <%= i <= Math.round(ratingVal) ? 'bi-star-fill' : 'bi-star' %>"></i>
+                <% } %>
+              </div>
+              <div class="small text-muted"><strong><%= ratingVal.toFixed(1) %></strong> (<%= user.reviews_count %>)</div>
+            </div>
+            <% const completeness = Math.round(((user.name?1:0) + (user.city?1:0) + (user.about?1:0) + (user.skills?1:0) + (user.profile_photo?1:0)) / 5 * 100); %>
+            <div class="small text-muted mt-1">Заполненность профиля: <strong><%= completeness %>%</strong></div>
+            <div class="mt-2 d-flex flex-wrap gap-2">
+              <% if (user.phone) { %><span class="badge bg-light text-dark">Проверенный номер</span><% } %>
+              <% if ((user.rating||0) >= 4) { %><span class="badge bg-success">Высокий рейтинг</span><% } %>
+              <% if (user.role==='employer' && (myJobs||[]).length >= 5) { %><span class="badge bg-primary">Часто нанимает</span><% } %>
+            </div>
+          </div>
+        </div>
+        <div class="d-flex gap-2">
+          <% if (currentUser && currentUser.id === user.id) { %>
+            <a href="/profiles/me/edit" class="btn btn-primary">Редактировать</a>
+          <% } else if (currentUser) { %>
+            <a href="/messages/<%= user.id %>" class="btn btn-outline-primary">Написать сообщение</a>
+          <% } else { %>
+            <a href="/auth/login" class="btn btn-outline-primary">Войти, чтобы написать</a>
+          <% } %>
+        </div>
+      </div>
+      <ul class="nav nav-pills mt-3" id="profileTabs" role="tablist">
+        <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-about" type="button" role="tab">О специалисте</button></li>
+        <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-reviews" type="button" role="tab">Отзывы <span class="badge bg-light text-dark"><%= rTotal %></span></button></li>
+        <% if (user.role === 'worker') { %>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-worker-done" type="button" role="tab">Выполненные работы</button></li>
+        <% } else if (user.role === 'employer') { %>
+          <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-employer-closed" type="button" role="tab">Работы завершены</button></li>
+        <% } %>
+      </ul>
+    </div>
+
+    <div class="tab-content">
+      <div class="tab-pane fade show active" id="tab-about" role="tabpanel">
+        <div class="bg-white border rounded p-4 mb-3">
+          <div class="mb-1 text-muted small">О себе</div>
+          <p class="mb-2"><%= user.about || 'Пока пусто' %></p>
+          <% if (user.role === 'worker') { %>
+            <div class="small text-muted">Пол: <%= user.gender || '—' %> • Возраст: <%= user.age || '—' %></div>
+          <% } %>
+          <% if (skillsArr.length) { %>
+            <div class="mt-3">
+              <div class="mb-1 text-muted small">Навыки</div>
+              <div><%= skillsArr.join(', ') %></div>
+            </div>
+          <% } %>
+        </div>
+      </div>
+
+      <% if (user.role === 'worker') { %>
+      <div class="tab-pane fade" id="tab-worker-done" role="tabpanel">
+        <div class="bg-white border rounded p-4 mb-3">
+          <% const done = (myApps||[]).filter(a => a.status==='accepted' && (a.job_status||'open')==='closed'); %>
+          <% if (done && done.length) { %>
+            <ul class="list-group list-group-flush">
+              <% done.slice().sort((a,b)=>Number(b.created_at||0)-Number(a.created_at||0)).forEach(a => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <div><a href="/jobs/<%= a.job_id %>"><%= a.job_title %></a></div>
+                    <div class="small text-muted">Завершено: <%= new Date(a.created_at||Date.now()).toLocaleDateString('ru-RU') %> <%= a.job_work_date ? '• дата работ: ' + a.job_work_date : '' %></div>
+                    <% 
+                      const priceParts = [];
+                      if (typeof a.job_budget === 'number' && !Number.isNaN(a.job_budget)) priceParts.push(`Бюджет: ${a.job_budget} ₽`);
+                      if (typeof a.job_rate_hour === 'number' && !Number.isNaN(a.job_rate_hour)) priceParts.push(`Ставка/час: ${a.job_rate_hour} ₽`);
+                      if (typeof a.job_rate_shift === 'number' && !Number.isNaN(a.job_rate_shift)) priceParts.push(`Ставка/смена: ${a.job_rate_shift} ₽`);
+                    %>
+                    <% if (priceParts.length) { %>
+                      <div class="small text-muted"><%= priceParts.join(' • ') %></div>
+                    <% } %>
+                  </div>
+                  <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-success">выполнено</span>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <div class="text-muted">Пока нет завершённых работ</div>
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <% if (user.role === 'employer') { %>
+      <div class="tab-pane fade" id="tab-employer-closed" role="tabpanel">
+        <div class="bg-white border rounded p-4 mb-3">
+          <% const closed = (myJobs||[]).filter(j => (j.status||'open')==='closed'); %>
+          <% if (closed && closed.length) { %>
+            <ul class="list-group list-group-flush">
+              <% closed.slice().sort((a,b)=>Number(b.created_at||0)-Number(a.created_at||0)).forEach(j => { %>
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                  <div>
+                    <div><a href="/jobs/<%= j.id %>"><%= j.title %></a></div>
+                    <div class="small text-muted">Закрыта: <%= j.created_at ? new Date(j.created_at).toLocaleDateString('ru-RU') : '—' %> • набрано: <%= j.accepted_count %>/<%= j.headcount %></div>
+                  </div>
+                  <span class="badge bg-secondary">заявка закрыта</span>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <div class="text-muted">Пока нет закрытых заявок</div>
+          <% } %>
+        </div>
+      </div>
+      <% } %>
+
+      <div class="tab-pane fade" id="tab-reviews" role="tabpanel">
+        <div class="bg-white border rounded p-4 mb-3">
+          <div class="row g-3 align-items-center">
+            <div class="col-md-3 text-center">
+              <div class="display-6"><%= ratingVal.toFixed(1) %></div>
+              <div class="text-warning">
+                <% for (let i=1;i<=5;i++){ %>
+                  <i class="bi <%= i <= Math.round(ratingVal) ? 'bi-star-fill' : 'bi-star' %>"></i>
+                <% } %>
+              </div>
+              <div class="small text-muted"><%= rTotal %> отзыв(ов)</div>
+            </div>
+            <div class="col-md-9">
+              <% for (let s=5; s>=1; s--) { var c = rCounts[s-1]; var p = rTotal ? Math.round(c*100/rTotal) : 0; %>
+                <div class="d-flex align-items-center gap-2 mb-1">
+                  <span class="small" style="width:22px;"><%= s %></span>
+                  <div class="progress w-100" style="height:8px;">
+                    <div class="progress-bar bg-success" role="progressbar" style="width:<%= p %>%" aria-valuenow="<%= p %>" aria-valuemin="0" aria-valuemax="100"></div>
+                  </div>
+                  <span class="small text-muted" style="width:38px; text-align:right;"><%= c %></span>
+                </div>
+              <% } %>
+              <% if (reviews && reviews.length) { %>
+                <hr class="my-3">
+                <% const qAvg = Math.round((reviews.reduce((s,r)=>s+(Number(r.rating_quality||0)||0),0)/reviews.length||0)*10)/10; %>
+                <% const sAvg = Math.round((reviews.reduce((s,r)=>s+(Number(r.rating_speed||0)||0),0)/reviews.length||0)*10)/10; %>
+                <% const cAvg = Math.round((reviews.reduce((s,r)=>s+(Number(r.rating_communication||0)||0),0)/reviews.length||0)*10)/10; %>
+                <div class="row text-center small">
+                  <div class="col">Качество: <strong><%= isNaN(qAvg)?'—':qAvg %></strong></div>
+                  <div class="col">Скорость: <strong><%= isNaN(sAvg)?'—':sAvg %></strong></div>
+                  <div class="col">Коммуникация: <strong><%= isNaN(cAvg)?'—':cAvg %></strong></div>
+                </div>
+              <% } %>
+            </div>
+          </div>
+          <hr>
+          <% if (reviews.length) { %>
+            <ul class="list-group list-group-flush">
+              <% reviews.forEach(r => { %>
+                <li class="list-group-item">
+                  <div class="d-flex justify-content-between">
+                    <div>
+                      <strong><%= r.author_name %></strong>
+                      <div class="text-warning small">
+                        <% for (let i=1;i<=5;i++){ %>
+                          <i class="bi <%= i <= Math.round(Number(r.rating||0)) ? 'bi-star-fill' : 'bi-star' %>"></i>
+                        <% } %>
+                      </div>
+                      <div class="small text-muted">Качество: <%= r.rating_quality||'—' %> • Скорость: <%= r.rating_speed||'—' %> • Коммуникация: <%= r.rating_communication||'—' %></div>
+                      <div><%= r.text || '' %></div>
+                    </div>
+                    <div class="small text-muted"><%= new Date(r.created_at).toLocaleDateString('ru-RU') %></div>
+                  </div>
+                </li>
+              <% }) %>
+            </ul>
+          <% } else { %>
+            <div class="alert alert-light border">Пока нет отзывов</div>
+          <% } %>
+          <% if (currentUser && currentUser.id !== user.id && canReview) { %>
+            <hr>
+            <h3 class="h6">Оставить отзыв</h3>
+            <form method="post" action="/reviews/<%= user.id %>">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <div class="row g-2 mb-2">
+                <div class="col-md-4">
+                  <label class="small text-muted">Качество работы</label>
+                  <select name="q_quality" class="form-select">
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — ужасно</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="small text-muted">Скорость</label>
+                  <select name="q_speed" class="form-select">
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — ужасно</option>
+                  </select>
+                </div>
+                <div class="col-md-4">
+                  <label class="small text-muted">Коммуникация</label>
+                  <select name="q_communication" class="form-select">
+                    <option value="5">5 — отлично</option>
+                    <option value="4">4 — хорошо</option>
+                    <option value="3">3 — нормально</option>
+                    <option value="2">2 — плохо</option>
+                    <option value="1">1 — ужасно</option>
+                  </select>
+                </div>
+              </div>
+              <input name="text" class="form-control" placeholder="Коротко опишите опыт">
+              <button class="btn btn-primary mt-2">Опубликовать</button>
+            </form>
+          <% } else if (currentUser && currentUser.id !== user.id && !canReview) { %>
+            <div class="alert alert-light border">Оставить отзыв можно после выполненной и закрытой работы.</div>
+          <% } %>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <div class="bg-white border rounded p-4">
+      <div class="small text-muted">Контакты</div>
+      <% if (currentUser) { %>
+        <div class="mt-1">Email: <a href="mailto:<%= user.email %>"><%= user.email %></a></div>
+        <% if (user.phone) { %><div>Телефон: <%= user.phone %></div><% } %>
+      <% } else { %>
+        <div class="mt-1">Доступно после входа</div>
+        <a href="/auth/login" class="btn btn-outline-primary btn-sm mt-2">Войти, чтобы увидеть контакты</a>
+      <% } %>
+    </div>
+  </div>
+</div>
+

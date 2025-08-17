@@ -1,0 +1,43 @@
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h4 mb-0">Мои отклики</h1>
+</div>
+
+<% const countAll = myApps.length;
+   const countPending = myApps.filter(a=>a.status==='pending').length;
+   const countAccepted = myApps.filter(a=>a.status==='accepted').length;
+   const countRejected = myApps.filter(a=>a.status==='rejected').length;
+   const f = (req && req.query && req.query.filter) || 'all'; %>
+<div class="btn-group mb-3" role="group">
+  <a href="?filter=all" class="btn btn-sm <%= f==='all'?'btn-primary':'btn-outline-primary' %>">Все (<%= countAll %>)</a>
+  <a href="?filter=pending" class="btn btn-sm <%= f==='pending'?'btn-primary':'btn-outline-primary' %>">На рассмотрении (<%= countPending %>)</a>
+  <a href="?filter=accepted" class="btn btn-sm <%= f==='accepted'?'btn-primary':'btn-outline-success' %>">Принято (<%= countAccepted %>)</a>
+  <a href="?filter=rejected" class="btn btn-sm <%= f==='rejected'?'btn-primary':'btn-outline-secondary' %>">Отклонено (<%= countRejected %>)</a>
+</div>
+
+<div class="list-group mb-4">
+  <% const filtered = myApps.filter(a => f==='all' ? true : a.status===f); %>
+  <% if (filtered.length) { %>
+    <% filtered.forEach(a => { %>
+      <a href="/jobs/<%= a.job_id %>" class="list-group-item list-group-item-action">
+        <div class="d-flex flex-column">
+          <div class="d-flex align-items-center justify-content-between">
+            <div><strong><%= a.job_title %></strong></div>
+            <span class="badge bg-<%= a.status === 'accepted' ? 'success' : a.status === 'rejected' ? 'secondary' : 'warning text-dark' %>"><%= a.status === 'accepted' ? 'принято' : a.status === 'rejected' ? 'отклонено' : 'на рассмотрении' %></span>
+          </div>
+          <div class="small text-muted">Работодатель: <%= a.employer_name %></div>
+          <% if (a.status==='rejected' && a.rejection_reason) { %>
+            <div class="small text-muted">Причина отказа: <%= a.rejection_reason %></div>
+          <% } %>
+          <% if (a.status === 'accepted' && a.employer_id) { %>
+            <div class="mt-2">
+              <a href="/jobs/<%= a.job_id %>/chat/<%= a.employer_id %>" class="btn btn-sm btn-outline-primary">Чат</a>
+            </div>
+          <% } %>
+        </div>
+      </a>
+    <% }) %>
+  <% } else { %>
+    <div class="alert alert-light border">Нет таких откликов — посмотрите <a href="/jobs">новые заявки</a></div>
+  <% } %>
+</div>

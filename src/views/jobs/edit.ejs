@@ -1,0 +1,101 @@
+
+<script>
+  (function(){
+    const form=document.querySelector('form');
+    if(!form) return;
+    const KEY='job_edit_'+<%= job.id %>;
+    try{ const data=JSON.parse(localStorage.getItem(KEY)||'{}'); Object.entries(data).forEach(([k,v])=>{ const el=form.elements[k]; if(el && !el.value) el.value=v; }); }catch(e){}
+    form.addEventListener('input',()=>{
+      const data={}; Array.from(form.elements).forEach(el=>{ if(el.name){ data[el.name]=el.value; }});
+      try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){}
+    });
+    form.addEventListener('submit',()=>{ try{ localStorage.removeItem(KEY);}catch(e){} });
+  })();
+</script>
+
+<div class="row justify-content-center">
+  <div class="col-md-8">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Редактировать заявку</h1>
+<form method="post" action="/jobs/<%= job.id %>">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3">
+            <label class="form-label">Заголовок</label>
+            <input type="text" name="title" class="form-control" value="<%= job.title %>" required>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label class="form-label">Категория</label>
+              <select name="category" class="form-select" required>
+                <option <%= job.category==='Разнорабочие'?'selected':'' %>>Разнорабочие</option>
+                <option <%= job.category==='Грузчики'?'selected':'' %>>Грузчики</option>
+                <option <%= job.category==='Сварщики'?'selected':'' %>>Сварщики</option>
+                <option <%= job.category==='Маляры'?'selected':'' %>>Маляры</option>
+                <option <%= job.category==='Клининг'?'selected':'' %>>Клининг</option>
+                <option <%= job.category==='Сборщики'?'selected':'' %>>Сборщики</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">График</label>
+              <select name="schedule" class="form-select">
+                <option value="daily" <%= job.schedule==='daily'?'selected':'' %>>Ежедневная</option>
+                <option value="weekly" <%= job.schedule==='weekly'?'selected':'' %>>Еженедельная</option>
+                <option value="one-time" <%= job.schedule==='one-time'?'selected':'' %>>Разовая</option>
+              </select>
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-6">
+              <label class="form-label">Сколько людей нужно</label>
+              <input type="number" min="1" name="headcount" class="form-control" value="<%= job.headcount %>" required>
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Город</label>
+              <input type="text" name="city" class="form-control" value="<%= job.city || '' %>" autocomplete="off">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Район</label>
+              <input type="text" name="district" class="form-control" value="<%= job.district || '' %>" autocomplete="off">
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-6">
+              <label class="form-label">Ставка в час (₽)</label>
+              <input type="number" min="0" name="rate_hour" class="form-control" value="<%= job.rate_hour || '' %>">
+            </div>
+            <div class="col-md-6">
+              <label class="form-label">Ставка за смену (₽)</label>
+              <input type="number" min="0" name="rate_shift" class="form-control" value="<%= job.rate_shift || '' %>">
+            </div>
+          </div>
+          <div class="row g-3 mt-0">
+            <div class="col-md-6">
+              <label class="form-label">Дата работы</label>
+              <input type="date" name="work_date" class="form-control" value="<%= job.work_date || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Время начала</label>
+              <input type="time" name="work_time_start" class="form-control" value="<%= job.work_time_start || '' %>">
+            </div>
+            <div class="col-md-3">
+              <label class="form-label">Время окончания</label>
+              <input type="time" name="work_time_end" class="form-control" value="<%= job.work_time_end || '' %>">
+            </div>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Описание</label>
+            <textarea name="description" class="form-control" rows="5" required><%= job.description %></textarea>
+          </div>
+          <div class="d-flex justify-content-between">
+            <button class="btn btn-primary">Сохранить</button>
+            <form method="post" action="/jobs/<%= job.id %>/delete" onsubmit="return confirm('Удалить заявку? Это действие необратимо.');">
+              <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+              <button class="btn btn-outline-danger">Удалить</button>
+            </form>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>

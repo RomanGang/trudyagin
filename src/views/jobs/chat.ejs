@@ -1,0 +1,120 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h5 mb-0">Чат по заявке: <a href="/jobs/<%= job.id %>"><%= job.title %></a></h1>
+  <a class="btn btn-outline-secondary" href="/messages">Все диалоги</a>
+</div>
+
+<div class="chat-wrap mb-3">
+  <% if (messages.length) { %>
+    <% messages.forEach(m => { %>
+      <div class="d-flex chat-row <%= m.from_user_id === currentUser.id ? 'justify-content-end' : 'justify-content-start' %> mb-2">
+        <div class="chat-bubble <%= m.from_user_id === currentUser.id ? 'chat-bubble--me' : '' %>">
+          <div class="chat-time"><%= new Date(m.created_at).toLocaleString('ru-RU') %></div>
+          <div class="chat-text"><%= m.text %></div>
+          <% if (m.attachment_url) { %>
+            <div class="mt-1">
+              <% if ((m.attachment_type||'').startsWith('image/')) { %>
+                <a href="<%= m.attachment_url %>" target="_blank"><img src="<%= m.attachment_url %>" alt="" class="img-fluid rounded" style="max-width:220px" loading="lazy"></a>
+              <% } else { %>
+                <a href="<%= m.attachment_url %>" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip"></i> <%= m.attachment_name || 'файл' %></a>
+              <% } %>
+            </div>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  <% } else { %>
+    <div class="alert alert-light border">Пока нет сообщений</div>
+  <% } %>
+</div>
+
+<form id="job-chat-form" method="post" action="/jobs/<%= job.id %>/chat/<%= other.id %>" enctype="multipart/form-data" data-no-spinner class="chat-inputbar">
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <div class="input-group">
+    <input id="job-chat-input" type="text" name="text" class="form-control" placeholder="Напишите сообщение...">
+    <label class="btn btn-outline-secondary" title="Прикрепить файл">
+      <i class="bi bi-paperclip"></i>
+      <input type="file" name="file" class="d-none" accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+    </label>
+    <button class="btn btn-primary">Отправить</button>
+  </div>
+</form>
+
+<script>
+  // Автообновление чата по заявке
+  (function(){
+    const box=document.querySelector('.bg-white.border.rounded.p-3.mb-3');
+    const form=document.getElementById('job-chat-form');
+    const input=document.getElementById('job-chat-input');
+    let last=<%= messages.length ? (messages[messages.length-1].created_at || 0) : 0 %>;
+    async function refresh(){
+      try{
+        const r=await fetch('/messages/<%= other.id %>/json?after='+last, { headers: { 'Accept': 'application/json' } });
+        if(!r.ok) return; const data=await r.json();
+        if(Array.isArray(data.messages) && data.messages.length){
+          data.messages.filter(m=>!m.job_id || m.job_id===<%= job.id %>).forEach(m=>{
+            if (m && m.id && box.querySelector('[data-mid="'+m.id+'"]')) return;
+            const row=document.createElement('div');
+            if (m && m.id) row.setAttribute('data-mid', String(m.id));
+            row.className='d-flex '+(m.from_user_id===<%= currentUser.id %> ? 'justify-content-end' : 'justify-content-start')+' mb-2';
+            let attach='';
+            if(m.attachment_url){
+              if((m.attachment_type||'').startsWith('image/')){
+                attach = '<div class="mt-1"><a href="'+m.attachment_url+'" target="_blank"><img src="'+m.attachment_url+'" alt="" class="img-fluid rounded" style="max-width:220px" loading="lazy"></a></div>';
+              } else {
+                const n = m.attachment_name || 'файл';
+                attach = '<div class="mt-1"><a href="'+m.attachment_url+'" target="_blank" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip"></i> '+n+'</a></div>';
+              }
+            }
+            row.innerHTML='<div class="chat-bubble '+(m.from_user_id===<%= currentUser.id %> ? 'chat-bubble--me' : '')+'">\
+              <div class="chat-time">'+new Date(m.created_at).toLocaleString('ru-RU')+'</div><div class="chat-text"></div>'+attach+'</div>';
+            row.querySelector('.chat-text').textContent=m.text;
+            box.appendChild(row);
+          });
+          box.scrollTop=box.scrollHeight;
+        }
+        if(data.now) last=data.now;
+      }catch(e){}
+    }
+    setInterval(refresh, 3000);
+    // AJAX send with fresh CSRF each time; retry once
+    async function sendAjax(){
+      try{
+        async function sendOnce(){
+          const fd=new FormData(form);
+          const btn=form.querySelector('button[type="submit"], button:not([type])');
+          if (btn) { try { btn.disabled=true; }catch(e){} }
+          let token=null;
+          try{
+            const t=await fetch('/api/csrf', { credentials:'same-origin' }).then(r=>r.json()).catch(()=>({token:null}));
+            token = t && t.token ? t.token : null;
+            if (token) fd.set('_csrf', token);
+          }catch(e){}
+          const headers = { 'Accept': 'application/json' };
+          if (token) headers['CSRF-Token'] = token;
+          const resp=await fetch(form.action, { method:'POST', body: fd, headers, credentials:'same-origin' });
+          let data=null; try{ data=await resp.json(); }catch(_e){}
+          return { resp, data, btn };
+        }
+        // оптимистично добавим свой пузырь
+        const txt = input.value||''; if (!txt.trim() && !form.querySelector('input[type=file]')?.files?.length) return;
+        const optimistic = { from_user_id: <%= currentUser.id %>, created_at: Date.now(), text: txt };
+        const row=document.createElement('div');
+        row.setAttribute('data-opt','1');
+        row.className='d-flex justify-content-end mb-2';
+        const hasFile = !!(form.querySelector('input[type=file]')?.files?.length);
+        const stat = hasFile ? '<div class="chat-status small text-muted mt-1"><span class="spinner-border spinner-border-sm me-1"></span>Загрузка вложения…</div>' : '';
+        row.innerHTML='<div class="chat-bubble chat-bubble--me">\
+          <div class="chat-time">'+new Date().toLocaleString('ru-RU')+'</div><div class="chat-text"></div>'+stat+'</div>';
+        row.querySelector('.chat-text').textContent=optimistic.text;
+        box.appendChild(row); box.scrollTop=box.scrollHeight;
+        input.value='';
+        let { resp, data, btn }=await sendOnce();
+        if(!resp.ok || (data && data.refresh)){ await fetch('/api/csrf',{credentials:'same-origin'}); ({ resp, data, btn }=await sendOnce()); }
+        try { const fi=form.querySelector('input[name="file"]'); if (fi) fi.value=''; } catch(e){}
+        await refresh(); try{ box.querySelectorAll('[data-opt="1"]').forEach(n=>n.remove()); if(btn){btn.disabled=false;} }catch(e){}
+      }catch(e){ try{ window.location.reload(); }catch(_){} }
+    }
+    form.addEventListener('submit', function(ev){ ev.preventDefault(); sendAjax(); });
+    input.addEventListener('keydown', function(e){ if(e.key==='Enter' && !e.ctrlKey){ e.preventDefault(); sendAjax(); } });
+  })();
+</script>

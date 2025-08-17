@@ -1,0 +1,119 @@
+<div class="row justify-content-center">
+  <div class="col-md-7">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Редактировать профиль</h1>
+        <form method="post" action="/profiles/me?_csrf=<%= csrfToken %>" enctype="multipart/form-data" id="profileForm">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3">
+            <label class="form-label">Имя</label>
+            <input type="text" name="name" class="form-control" value="<%= user.name %>" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Телефон</label>
+            <input type="tel" name="phone" class="form-control" value="<%= user.phone || '' %>" placeholder="+7 (___) ___-__-__">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Город</label>
+            <input type="text" name="city" class="form-control" value="<%= user.city || '' %>">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">О себе</label>
+            <textarea name="about" rows="4" class="form-control"><%= user.about || '' %></textarea>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Фото профиля <span class="text-muted small">(JPG/PNG/WebP, до 2 МБ)</span></label>
+            <input type="file" name="profile_photo" class="form-control" accept="image/jpeg,image/png,image/webp">
+          </div>
+          <% if (user.role === 'worker') { %>
+            <div class="mb-3">
+              <label class="form-label">Навыки</label>
+              <input type="text" name="skills" class="form-control" value="<%= user.skills || '' %>">
+            </div>
+          <% } %>
+          <div class="mb-3">
+            <label class="form-label">Уведомления</label>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="notify_email" id="notify_email" <%= user.notify_email ? 'checked' : '' %>>
+              <label class="form-check-label" for="notify_email">Email</label>
+            </div>
+            <div class="form-check">
+              <input class="form-check-input" type="checkbox" name="notify_push" id="notify_push" <%= user.notify_push ? 'checked' : '' %>>
+              <label class="form-check-label" for="notify_push">Пуш‑уведомления</label>
+            </div>
+          </div>
+          <button class="btn btn-primary">Сохранить</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <% if (typeof versions !== 'undefined' && versions.length) { %>
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body">
+        <h2 class="h6">История изменений</h2>
+        <ul class="list-group list-group-flush">
+          <% versions.forEach(v => { %>
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+              <span><%= new Date(v.created_at).toLocaleString('ru-RU') %></span>
+              <form method="post" action="/profiles/<%= user.id %>/restore/<%= v.id %>" onsubmit="return confirm('Вернуть профиль к этой версии?');">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <button class="btn btn-sm btn-outline-secondary">Откатить</button>
+              </form>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <% } %>
+
+<script>
+(function(){
+  const input=document.querySelector('input[name=phone]');
+  if(!input) return;
+  input.addEventListener('input',()=>{
+    let v=input.value.replace(/\D/g,'');
+    if(v.startsWith('8')) v='7'+v.slice(1);
+    if(!v.startsWith('7')) v='7'+v;
+    v=v.slice(0,11);
+    const p=['+7 (',v.slice(1,4),') ',v.slice(4,7),'‑',v.slice(7,9),'‑',v.slice(9,11)].join('');
+    input.value = v.length>1 ? p.replace(/[-‑]$/, '') : '';
+  });
+})();
+</script>
+
+<script>
+(function(){
+  const form = document.getElementById('profileForm');
+  const fileInput = document.querySelector('input[name="profile_photo"]');
+  if(!form || !fileInput) return;
+  const MAX = 2 * 1024 * 1024;
+  function showToast(msg){
+    try {
+      const c = document.getElementById('toasts');
+      if (!c) { alert(msg); return; }
+      const el = document.createElement('div');
+      el.className = 'toast align-items-center text-bg-danger border-0 show';
+      el.role = 'alert'; el.ariaLive = 'assertive'; el.ariaAtomic = 'true';
+      el.innerHTML = '<div class="d-flex"><div class="toast-body">'+msg+'</div><button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button></div>';
+      c.appendChild(el);
+      try { new bootstrap.Toast(el,{ delay: 3500 }).show(); } catch(e) {}
+    } catch(e) { try{ alert(msg); }catch(_){} }
+  }
+  function checkSize(){
+    const f = fileInput.files && fileInput.files[0];
+    if (f && f.size > MAX) {
+      showToast('Файл слишком большой (макс. 2 МБ)');
+      fileInput.value = '';
+      return false;
+    }
+    return true;
+  }
+  fileInput.addEventListener('change', checkSize);
+  form.addEventListener('submit', function(e){ if(!checkSize()){ e.preventDefault(); } });
+})();
+</script>
+

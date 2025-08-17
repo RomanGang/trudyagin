@@ -1,0 +1,1240 @@
+{
+  "users": [
+    {
+      "role": "worker",
+      "name": "Роман",
+      "email": "panda1996ya@gmail.com",
+      "phone": "+79995650583",
+      "password_hash": "$2a$10$YVTjoI/48Bz0RVpIbJiLa.yDZ1tXabJcXSRzegaoZikulo6bfkIgK",
+      "about": "",
+      "skills": "",
+      "id": 1,
+      "rating": 5,
+      "reviews_count": 2,
+      "city": "Екатеринбург",
+      "profile_photo": "",
+      "notify_email": false,
+      "notify_push": false
+    },
+    {
+      "role": "employer",
+      "name": "Roman",
+      "email": "313213@gmail.com",
+      "phone": "+79995650583",
+      "password_hash": "$2a$10$dSO3xw0kxyRrcaEY545t9.BClEIuiQ6RUlUqjVoeeN71Ko650MyG2",
+      "about": "",
+      "skills": "",
+      "id": 2,
+      "rating": 0,
+      "reviews_count": 0,
+      "city": "",
+      "profile_photo": "/uploads/profile_photo-1755187605715.jpeg"
+    },
+    {
+      "role": "employer",
+      "name": "Тест2 ",
+      "email": "23232@gmail.com",
+      "phone": "+79995650583",
+      "company": "",
+      "city": "Екатеринбург",
+      "password_hash": "$2a$10$pgCA3GLeUZN8mrVcmIGj9eymx0ZgjGQOHM7v5N1GYyHnl9RJcgYXC",
+      "about": "",
+      "skills": "",
+      "id": 9,
+      "rating": 0,
+      "reviews_count": 0
+    },
+    {
+      "role": "worker",
+      "name": "TRUSTME",
+      "email": "ispolnitel2@gmail.com",
+      "phone": "+79995650583",
+      "company": "",
+      "city": "Москва",
+      "password_hash": "$2a$10$MXa5M1m9eiuKZ2wZXHQPce3Q2DL2JGOjPpNQAJaghi5LIVtnSTe3u",
+      "about": "",
+      "skills": "",
+      "id": 13,
+      "rating": 3.3,
+      "reviews_count": 1
+    },
+    {
+      "role": "worker",
+      "name": "Артур (тест)",
+      "email": "roma.gushin200202@gmail.com",
+      "phone": "+79995650573",
+      "company": "",
+      "city": "Санкт-Петербург",
+      "gender": "male",
+      "age": 20,
+      "password_hash": "$2a$10$p7PJBcD1ZtMqSsdnaKH7.uF0v/kjURhTNe.men9SOuo0RtGML5tZ2",
+      "about": "",
+      "skills": "Разнорабочие, Грузчики, Сборщики",
+      "id": 25,
+      "rating": 0,
+      "reviews_count": 0,
+      "profile_photo": "/uploads/profile_photo-1755429331372.png",
+      "notify_email": false,
+      "notify_push": true
+    },
+    {
+      "role": "employer",
+      "name": "Анастасия",
+      "email": "gushchina_anastasia@icloud.com",
+      "phone": "+79049814186",
+      "company": "",
+      "city": "Екатеринбург",
+      "gender": "",
+      "age": null,
+      "password_hash": "$2a$10$hLevj990sXqzDdpg/agUOucnq1fpp1cWaClFLW.YInXhDkH44Rezy",
+      "about": "",
+      "skills": "",
+      "id": 29,
+      "rating": 0,
+      "reviews_count": 0,
+      "profile_photo": "",
+      "notify_email": true,
+      "notify_push": false
+    },
+    {
+      "role": "employer",
+      "name": "Барат ",
+      "email": "test@gmail.com",
+      "phone": "+79995650583",
+      "company": "",
+      "city": "Москва",
+      "gender": "",
+      "age": null,
+      "password_hash": "$2a$10$CHO/0skSzlfs9rioIBmyx.X867fTiFPUgmCZ5Zl86l4xHjWIRktqe",
+      "about": "",
+      "skills": "",
+      "id": 75,
+      "rating": 0,
+      "reviews_count": 0
+    },
+    {
+      "role": "admin",
+      "name": "Admin",
+      "email": "admin@example.com",
+      "password_hash": "$2a$10$UhcJYkCskv/IzBTzUBenneezeCf20x3gxAv6K5rS4.skCzhtqOchW",
+      "phone": "",
+      "company": "",
+      "city": "",
+      "gender": "",
+      "age": null,
+      "about": "Администратор",
+      "skills": "",
+      "id": 83,
+      "rating": 0,
+      "reviews_count": 0
+    },
+    {
+      "role": "employer",
+      "name": "Володя инкорпорейтед",
+      "email": "volodyaincorporated@volodya.com",
+      "phone": "79999999999",
+      "company": "Володя инкорпорейтед",
+      "city": "Ростов-на-Дону",
+      "gender": "",
+      "age": null,
+      "password_hash": "$2a$10$mdrsjaPBzH6TTRZz.6NoY.7lFbqU28Waf6DXbM15toSrV7xmeWNWK",
+      "about": "",
+      "skills": "",
+      "id": 91,
+      "rating": 0,
+      "reviews_count": 0
+    }
+  ],
+  "jobs": [
+    {
+      "employer_id": 2,
+      "title": "Сломать плитку в ванной (тест) ",
+      "category": "Разнорабочие",
+      "description": "Сломать плитку в ванной (тест) ",
+      "location": "",
+      "budget": 2500,
+      "schedule": "one-time",
+      "id": 5,
+      "created_at": 1755179295515,
+      "views": 4
+    },
+    {
+      "employer_id": 9,
+      "title": "Поднять кирпичи на 50 этаж (тест) ",
+      "category": "Грузчики",
+      "description": "Поднять кирпичи на 50 этаж (тест) ",
+      "location": "",
+      "city": "Екатеринбург ",
+      "district": "Уралмаш",
+      "budget": 2800,
+      "schedule": "daily",
+      "headcount": 3,
+      "id": 10,
+      "created_at": 1755181746043,
+      "status": "closed",
+      "views": 52,
+      "rate_hour": 350,
+      "rate_shift": null,
+      "work_date": "2025-08-16",
+      "work_time_start": "07:19",
+      "work_time_end": "18:19"
+    },
+    {
+      "employer_id": 9,
+      "title": "Демонтаж стен на базе (тест)",
+      "category": "Разнорабочие",
+      "description": "Демонтаж стен на базе (тест)\r\nПомощь в демонтаже стен на базе склада ",
+      "location": "",
+      "city": "Екатеринбург ",
+      "district": "Пионерский",
+      "budget": 2100,
+      "schedule": "one-time",
+      "headcount": "1",
+      "id": 11,
+      "created_at": 1755182183653,
+      "status": "open",
+      "views": 19,
+      "rate_hour": null,
+      "rate_shift": 3100,
+      "work_date": "",
+      "work_time_start": "",
+      "work_time_end": ""
+    },
+    {
+      "employer_id": 2,
+      "title": "Помощь в переезде ",
+      "category": "Разнорабочие",
+      "description": "Переезжаем в другую квартиру нужно два помощника !",
+      "location": "",
+      "city": "",
+      "district": "",
+      "budget": null,
+      "schedule": "one-time",
+      "headcount": 2,
+      "id": 20,
+      "created_at": 1755197194754,
+      "status": "open",
+      "views": 21
+    },
+    {
+      "employer_id": 9,
+      "title": "Помощь в демонтаже балкона (тест)",
+      "category": "Разнорабочие",
+      "description": "Помощь в демонтаже балкона (тест)",
+      "location": "",
+      "city": "",
+      "district": "",
+      "budget": null,
+      "schedule": "one-time",
+      "headcount": "1",
+      "id": 21,
+      "created_at": 1755198642587,
+      "status": "closed",
+      "views": 13,
+      "rate_hour": 310,
+      "rate_shift": null,
+      "work_date": "",
+      "work_time_start": "",
+      "work_time_end": ""
+    },
+    {
+      "employer_id": 29,
+      "title": "Муж на час",
+      "category": "Разнорабочие",
+      "description": "Выполнения поручения мужа на час.Помыть посуду, приготовить обед, починить кран",
+      "location": "",
+      "city": "Верхняя Пышма",
+      "district": "Верхняя Пышма",
+      "schedule": "one-time",
+      "headcount": 1,
+      "rate_hour": 900,
+      "rate_shift": null,
+      "work_date": "2025-08-16",
+      "work_time_start": "09:00",
+      "work_time_end": "15:00",
+      "id": 31,
+      "created_at": 1755264497815,
+      "status": "closed",
+      "views": 13
+    },
+    {
+      "employer_id": 75,
+      "title": "Перетащить 30 мешков картошки (тест)",
+      "category": "Грузчики",
+      "description": "Перетащить 30 мешков картошки (тест)",
+      "location": "",
+      "city": "",
+      "district": "",
+      "schedule": "one-time",
+      "headcount": 1,
+      "rate_hour": null,
+      "rate_shift": 2500,
+      "work_date": "2025-08-18",
+      "work_time_start": "10:47",
+      "work_time_end": "18:47",
+      "id": 76,
+      "created_at": 1755298065563,
+      "status": "closed",
+      "views": 12
+    },
+    {
+      "employer_id": 75,
+      "title": "Вытащить доски с балкона (Тест)",
+      "category": "Грузчики",
+      "description": "Вытащить доски с балкона ",
+      "location": "",
+      "city": "Москва",
+      "district": "",
+      "schedule": "one-time",
+      "headcount": 1,
+      "rate_hour": 320,
+      "rate_shift": null,
+      "work_date": "2025-08-18",
+      "work_time_start": "15:29",
+      "work_time_end": "",
+      "id": 79,
+      "created_at": 1755304174418,
+      "status": "open",
+      "views": 7
+    }
+  ],
+  "applications": [
+    {
+      "job_id": 10,
+      "worker_id": 1,
+      "cover_letter": "",
+      "id": 15,
+      "status": "accepted",
+      "created_at": 1755193223351
+    },
+    {
+      "job_id": 10,
+      "worker_id": 13,
+      "cover_letter": "",
+      "id": 16,
+      "status": "accepted",
+      "created_at": 1755194390676
+    },
+    {
+      "job_id": 21,
+      "worker_id": 13,
+      "cover_letter": "",
+      "id": 22,
+      "status": "accepted",
+      "created_at": 1755199237331
+    },
+    {
+      "job_id": 5,
+      "worker_id": 13,
+      "cover_letter": "",
+      "id": 24,
+      "status": "pending",
+      "created_at": 1755200265028
+    },
+    {
+      "job_id": 11,
+      "worker_id": 25,
+      "cover_letter": "",
+      "id": 27,
+      "status": "pending",
+      "created_at": 1755215459250
+    },
+    {
+      "job_id": 31,
+      "worker_id": 25,
+      "cover_letter": "Я готов быть мужем но не посудомойкой ",
+      "id": 32,
+      "status": "accepted",
+      "created_at": 1755264538812
+    },
+    {
+      "job_id": 76,
+      "worker_id": 1,
+      "cover_letter": "",
+      "id": 77,
+      "status": "accepted",
+      "created_at": 1755303196817
+    }
+  ],
+  "reviews": [
+    {
+      "id": 14,
+      "author_id": 2,
+      "target_user_id": 1,
+      "rating": 5,
+      "text": "Быстрый и умелый парень, рекомендую!!!",
+      "created_at": 1755183423015
+    },
+    {
+      "id": 81,
+      "author_id": 75,
+      "target_user_id": 1,
+      "rating": 5,
+      "text": "",
+      "created_at": 1755307252048,
+      "rating_quality": 5,
+      "rating_speed": 5,
+      "rating_communication": 5
+    },
+    {
+      "id": 84,
+      "author_id": 9,
+      "target_user_id": 13,
+      "rating": 3.3,
+      "text": "Ни рыба ни мясо !",
+      "created_at": 1755348183857,
+      "rating_quality": 2,
+      "rating_speed": 5,
+      "rating_communication": 3
+    }
+  ],
+  "_seq": 119,
+  "messages": [
+    {
+      "id": 7,
+      "from_user_id": 2,
+      "to_user_id": 1,
+      "text": "Здарова в 11 утра подгоняй к южному автовокзалу",
+      "created_at": 1755179979533,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 8,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "пошел нахуй",
+      "created_at": 1755180669852,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 12,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "Лох",
+      "created_at": 1755182433844,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 19,
+      "from_user_id": 9,
+      "to_user_id": 1,
+      "text": "Привет,готов к работе во сколько нужно ехать ?",
+      "created_at": 1755196098761,
+      "read": true,
+      "job_id": 10
+    },
+    {
+      "id": 23,
+      "from_user_id": 9,
+      "to_user_id": 13,
+      "text": "Ваш отклик на \"Помощь в демонтаже балкона (тест)\" принят",
+      "created_at": 1755199446945,
+      "read": true,
+      "job_id": 21
+    },
+    {
+      "id": 26,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "Здарова в 11 утра подгоняй к южному автовокзалу",
+      "created_at": 1755213819657,
+      "read": true,
+      "job_id": 10
+    },
+    {
+      "id": 28,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "пошел нахуй",
+      "created_at": 1755215576835,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 33,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Ваш отклик на \"Муж на час\" принят",
+      "created_at": 1755264616206,
+      "read": true,
+      "job_id": 31
+    },
+    {
+      "id": 34,
+      "from_user_id": 25,
+      "to_user_id": 29,
+      "text": "Привет",
+      "created_at": 1755264641061,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 35,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Добрый вечер",
+      "created_at": 1755264690391,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 36,
+      "from_user_id": 25,
+      "to_user_id": 29,
+      "text": "Салам",
+      "created_at": 1755264729926,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 37,
+      "from_user_id": 25,
+      "to_user_id": 29,
+      "text": "Эй",
+      "created_at": 1755265646120,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 38,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Иди",
+      "created_at": 1755265686434,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 39,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Готовь",
+      "created_at": 1755265695418,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 40,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "хай",
+      "created_at": 1755277876018,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 41,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "эй",
+      "created_at": 1755277878949,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 42,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755277887343,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/06f12310ee0e5e4ad80dc4ce82b7028b",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 43,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755277899369,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/17bfeff3805db97f7396464b54126daf",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 44,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755277917238,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/7b677960fad71b1662e5c150fb3d0577",
+      "attachment_name": "photo_2025-08-04_20-29-37.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 45,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "как ты",
+      "created_at": 1755277946747,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 46,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "ау",
+      "created_at": 1755277950979,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 47,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "все нормально?",
+      "created_at": 1755277959923,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 48,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755278211645,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/3d34f1bc8207ffa7be60ba63d73c5b39",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 49,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "как",
+      "created_at": 1755278227180,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/29039c81b70b2d84067164975706c1c5",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 50,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "ау",
+      "created_at": 1755278233362,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/a092380a76825e37cdd660c54f3106ee",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 51,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "22",
+      "created_at": 1755278245528,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 52,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "привет",
+      "created_at": 1755278536351,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 53,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "это ты",
+      "created_at": 1755278550397,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/8b3f8fae93c8c4f104753c087003dc4f",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 54,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755278553997,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/20a2a0ff69a8820297d91f5610934a16",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 55,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "лох",
+      "created_at": 1755278557988,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/075f2cd0c9152a5cd539f0111ef57e69",
+      "attachment_name": "ÐÐµÐ· Ð½Ð°Ð·Ð²Ð°Ð½Ð¸Ñ.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 56,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755278754763,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/e9d6c4fa6b7fbcae782dfc1299482dff",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 57,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "эй",
+      "created_at": 1755278760668,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 58,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755279289044,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/b2f78c213b77845395bd5597f3d7a6d4",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 59,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "",
+      "created_at": 1755279326696,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/a855967f210fac2cc4c288a9cccdec10",
+      "attachment_name": "photo_2025-08-04_20-29-37.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 60,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "э1й",
+      "created_at": 1755279336402,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 61,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "'q",
+      "created_at": 1755284956048,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 62,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "пап",
+      "created_at": 1755287675368,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 63,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "ау",
+      "created_at": 1755287691153,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 64,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "2323",
+      "created_at": 1755287750049,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 65,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "ты тут ?",
+      "created_at": 1755287774381,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 66,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "алло",
+      "created_at": 1755291897812,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 67,
+      "from_user_id": 9,
+      "to_user_id": 1,
+      "text": "завтра",
+      "created_at": 1755292000581,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 68,
+      "from_user_id": 9,
+      "to_user_id": 1,
+      "text": "ок",
+      "created_at": 1755292547701,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 69,
+      "from_user_id": 1,
+      "to_user_id": 25,
+      "text": "привет",
+      "created_at": 1755292631831,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 70,
+      "from_user_id": 1,
+      "to_user_id": 25,
+      "text": "Здарова",
+      "created_at": 1755297252766,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 71,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "хуёк",
+      "created_at": 1755297266767,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 72,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "эй",
+      "created_at": 1755297279363,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 73,
+      "from_user_id": 1,
+      "to_user_id": 2,
+      "text": "привет",
+      "created_at": 1755297745241,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 74,
+      "from_user_id": 1,
+      "to_user_id": 9,
+      "text": "сосок",
+      "created_at": 1755297760754,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 78,
+      "from_user_id": 75,
+      "to_user_id": 1,
+      "text": "Ваш отклик на \"Перетащить 30 мешков картошки (тест)\" принят",
+      "created_at": 1755303244121,
+      "read": true,
+      "job_id": 76
+    },
+    {
+      "id": 80,
+      "from_user_id": 1,
+      "to_user_id": 75,
+      "text": "Привет",
+      "created_at": 1755306003744,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 85,
+      "from_user_id": 9,
+      "to_user_id": 83,
+      "text": "Эй,не работают заявки",
+      "created_at": 1755349164488,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 86,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Иди",
+      "created_at": 1755350643224,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 87,
+      "from_user_id": 29,
+      "to_user_id": 25,
+      "text": "Мой посудк",
+      "created_at": 1755350652388,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 88,
+      "from_user_id": 29,
+      "to_user_id": 75,
+      "text": "Добрый день",
+      "created_at": 1755350706533,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 89,
+      "from_user_id": 29,
+      "to_user_id": 75,
+      "text": "",
+      "created_at": 1755350738452,
+      "read": true,
+      "job_id": null,
+      "attachment_url": "/uploads/45c38ad6573ee8dd794038710188310e",
+      "attachment_name": "IMG_2132.jpeg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 90,
+      "from_user_id": 25,
+      "to_user_id": 29,
+      "text": "Соси бибу",
+      "created_at": 1755353359128,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 92,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "Это ты не работаешь!",
+      "created_at": 1755367180023,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 93,
+      "from_user_id": 25,
+      "to_user_id": 91,
+      "text": "Володя",
+      "created_at": 1755426380495,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 94,
+      "from_user_id": 25,
+      "to_user_id": 91,
+      "text": "Здарова",
+      "created_at": 1755426384223,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 95,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "kj[",
+      "created_at": 1755426476890,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 96,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "dsds",
+      "created_at": 1755426477886,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 97,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "dsdsd",
+      "created_at": 1755426478761,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 98,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "fgfg",
+      "created_at": 1755426480499,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 99,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "rwrwerwrw",
+      "created_at": 1755426483457,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 100,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "bcbvbcvb",
+      "created_at": 1755426486235,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 101,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "feffefef",
+      "created_at": 1755426492395,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 102,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "sdfdsfssd",
+      "created_at": 1755426495947,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 105,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "пвыпвапвы",
+      "created_at": 1755436272250,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 106,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "укееекгено",
+      "created_at": 1755436276011,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 107,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "",
+      "created_at": 1755436284815,
+      "read": true,
+      "job_id": null,
+      "attachment_url": "/uploads/1cdbb39fef82ef441c855ae91ed5c872",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 108,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "конч",
+      "created_at": 1755439198546,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 109,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "43434",
+      "created_at": 1755450775885,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 110,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "",
+      "created_at": 1755450781726,
+      "read": true,
+      "job_id": null,
+      "attachment_url": "/uploads/e01cfb6e0d45015df3a796119dbe96dc",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 111,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "242342",
+      "created_at": 1755450785064,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 112,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "rgd",
+      "created_at": 1755451108735,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 113,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "gedgd",
+      "created_at": 1755451111849,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 114,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "gdsgf\r\nfdf",
+      "created_at": 1755451119137,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 115,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "2323",
+      "created_at": 1755453048890,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 116,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "3232",
+      "created_at": 1755453054385,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 117,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "dsd",
+      "created_at": 1755453296777,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 118,
+      "from_user_id": 9,
+      "to_user_id": 83,
+      "text": "424242",
+      "created_at": 1755454097503,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 119,
+      "from_user_id": 9,
+      "to_user_id": 83,
+      "text": "",
+      "created_at": 1755454117258,
+      "read": false,
+      "job_id": null,
+      "attachment_url": "/uploads/e8863ac9ed672eccee9867a23c979138",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    }
+  ],
+  "favorites": [
+    {
+      "id": 30,
+      "user_id": 29,
+      "target_user_id": 1,
+      "created_at": 1755262752849
+    }
+  ],
+  "audit": [],
+  "notifications": [],
+  "user_versions": [
+    {
+      "id": 82,
+      "user_id": 1,
+      "snapshot": {
+        "name": "Роман",
+        "phone": "+79995650583",
+        "about": "",
+        "skills": "",
+        "city": "Екатеринбург",
+        "profile_photo": "/uploads/profile_photo-1755214563080.jpg"
+      },
+      "created_at": 1755307792241
+    },
+    {
+      "id": 103,
+      "user_id": 25,
+      "snapshot": {
+        "name": "Артур (тест)",
+        "phone": "+79995650573",
+        "about": "",
+        "skills": "Разнорабочие, Грузчики, Сборщики",
+        "city": "Санкт-Петербург",
+        "profile_photo": "/uploads/profile_photo-1755215430602.png"
+      },
+      "created_at": 1755429302154
+    },
+    {
+      "id": 104,
+      "user_id": 25,
+      "snapshot": {
+        "name": "Артур (тест)",
+        "phone": "+79995650573",
+        "about": "",
+        "skills": "Разнорабочие, Грузчики, Сборщики",
+        "city": "Санкт-Петербург",
+        "profile_photo": ""
+      },
+      "created_at": 1755429332501
+    }
+  ]
+}

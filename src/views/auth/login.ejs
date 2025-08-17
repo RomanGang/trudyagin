@@ -1,0 +1,40 @@
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card">
+      <div class="card-body">
+        <h1 class="h4 mb-3">Вход</h1>
+        <form method="post" action="/auth/login" id="loginForm">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <div class="mb-3">
+            <label class="form-label">Email</label>
+            <input type="email" name="email" class="form-control" required inputmode="email" autocomplete="email">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Пароль</label>
+            <input type="password" name="password" class="form-control" required autocomplete="current-password">
+          </div>
+          <button class="btn btn-primary w-100">Войти</button>
+        </form>
+        <script>
+          (function(){
+            const f=document.getElementById('loginForm');
+            if(!f) return;
+            f.addEventListener('submit', async function(e){
+              try{
+                e.preventDefault();
+                const fd=new FormData(f);
+                const r=await fetch('/auth/login', { method:'POST', body: fd, headers:{'Accept':'application/json'}, credentials:'same-origin' });
+                if(r.ok){ const j=await r.json(); if(j && j.ok){ window.location.href='/'; return; } }
+                f.submit();
+              }catch(_){ f.submit(); }
+            });
+          })();
+        </script>
+        <div class="text-center mt-3">
+          Нет аккаунта? <a href="/auth/register">Зарегистрируйтесь</a>
+        </div>
+      </div>
+    </div>
+  </div>
+  </div>
+

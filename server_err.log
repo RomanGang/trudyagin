@@ -1,0 +1,30 @@
+D:\Downloads\site\node_modules\pg\lib\client.js:545
+          Error.captureStackTrace(err)
+                ^
+
+error: duplicate key value violates unique constraint "messages_pkey"
+    at D:\Downloads\site\node_modules\pg\lib\client.js:545:17
+    at process.processTicksAndRejections (node:internal/process/task_queues:105:5)
+    at async query (D:\Downloads\site\src\db.js:15:18)
+    at async Object.sendMessage (D:\Downloads\site\src\db.js:198:16)
+    at async D:\Downloads\site\src\routes\messages.js:116:15 {
+  length: 189,
+  severity: 'ERROR',
+  code: '23505',
+  detail: 'Key (id)=(7) already exists.',
+  hint: undefined,
+  position: undefined,
+  internalPosition: undefined,
+  internalQuery: undefined,
+  where: undefined,
+  schema: 'public',
+  table: 'messages',
+  column: undefined,
+  dataType: undefined,
+  constraint: 'messages_pkey',
+  file: 'nbtinsert.c',
+  line: '666',
+  routine: '_bt_check_unique'
+}
+
+Node.js v22.14.0

@@ -1,0 +1,38 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+	<h1 class="h5 mb-0">История изменений — <a href="/jobs/<%= job.id %>"><%= job.title %></a></h1>
+	<a class="btn btn-outline-secondary" href="/jobs/<%= job.id %>">Назад к заявке</a>
+</div>
+
+<div class="bg-white border rounded">
+	<% if (versions && versions.length) { %>
+		<table class="table align-middle mb-0">
+			<thead>
+				<tr>
+					<th>Время</th>
+					<th>Изменения</th>
+					<th class="text-end">Действия</th>
+				</tr>
+			</thead>
+			<tbody>
+				<% versions.forEach(v => { %>
+					<tr>
+						<td class="small text-muted"><%= new Date(v.created_at).toLocaleString('ru-RU') %></td>
+						<td class="small">
+							<div><strong><%= (v.data||{}).title || '—' %></strong></div>
+							<div class="text-muted">Ставки: <%= (v.data||{}).rate_hour ? ((v.data||{}).rate_hour + ' ₽/час') : '—' %> · <%= (v.data||{}).rate_shift ? ((v.data||{}).rate_shift + ' ₽/смена') : '—' %></div>
+						</td>
+						<td class="text-end">
+							<form method="post" action="/jobs/<%= job.id %>/restore/<%= v.id %>" onsubmit="return confirm('Восстановить выбранную версию?')">
+								<input type="hidden" name="_csrf" value="<%= csrfToken %>">
+								<button class="btn btn-sm btn-outline-primary">Восстановить</button>
+							</form>
+						</td>
+					</tr>
+				<% }) %>
+			</tbody>
+		</table>
+	<% } else { %>
+		<div class="p-3">Пока нет версий</div>
+	<% } %>
+</div>
+
