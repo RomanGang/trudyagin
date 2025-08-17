@@ -130,7 +130,7 @@
         }catch(_e){ if(data && data.now) lastTs = data.now; }
         // read receipts (упрощённо): добавляем метку «прочитано» к последним своим сообщениям
         if(typeof data.lastReadByOther==='number' && data.lastReadByOther>0){
-          const rows = Array.from(chat.querySelectorAll('[data-created]'));
+          const rows = Array.from(chat.querySelectorAll('[data-created][data-mid]'));
           const eligible = rows
             .filter(r => !!r.querySelector('.chat-bubble--me'))
             .filter(r => Number(r.getAttribute('data-created')||0) <= data.lastReadByOther);

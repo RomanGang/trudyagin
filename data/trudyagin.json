@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 127,
+  "_seq": 133,
   "messages": [
     {
       "id": 7,
@@ -1257,6 +1257,60 @@
       "to_user_id": 25,
       "text": "xdfg",
       "created_at": 1755462478047,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 128,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Эй",
+      "created_at": 1755462726892,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 129,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "&",
+      "created_at": 1755462737108,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 130,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Одурел",
+      "created_at": 1755462752303,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 131,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "hj",
+      "created_at": 1755462783016,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 132,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "jhggjh",
+      "created_at": 1755462809277,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 133,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Че надо",
+      "created_at": 1755462825010,
       "read": true,
       "job_id": null
     }
