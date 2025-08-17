@@ -55,14 +55,14 @@
     <div class="d-md-none mobile-tabbar">
       <div class="container h-100 d-flex align-items-center">
         <nav class="d-flex w-100">
-          <a class="nav-link <%= isActivePrefix('/') && !isActivePrefix('/jobs') && !isActivePrefix('/workers') && !isActivePrefix('/employers') && !isActivePrefix('/messages') ? 'active' : '' %>" href="/">
+          <a class="nav-link <%= (currentPath==='/' ? 'active' : '') %>" href="/">
             <i class="bi bi-house"></i><span>Главная</span>
           </a>
           <a class="nav-link <%= isActivePrefix('/jobs') ? 'active' : '' %>" href="/jobs">
             <i class="bi bi-briefcase"></i><span>Заявки</span>
           </a>
           <a class="nav-link <%= isActivePrefix('/messages') ? 'active' : '' %>" href="/messages">
-            <i class="bi bi-chat-dots"></i><span>Сообщения</span>
+            <i class="bi bi-chat-dots"></i><span>Сообщения</span><span class="dot" data-msg-dot></span>
           </a>
           <% if (currentUser) { %>
             <a class="nav-link <%= isActivePrefix('/profiles') ? 'active' : '' %>" href="/profiles/<%= currentUser.id %>">
@@ -151,6 +151,21 @@
           });
         });
       })();
+      // Back-to-top button on mobile
+      (function(){
+        try{
+          var btn=document.createElement('div');
+          btn.id='toTopBtn';
+          btn.innerHTML='<button type="button" class="btn btn-primary btn-sm" aria-label="Наверх"><i class="bi bi-arrow-up"></i></button>';
+          document.body.appendChild(btn);
+          function onScroll(){
+            try{ btn.style.display = (window.scrollY>800 && window.matchMedia('(max-width: 576px)').matches) ? 'block' : 'none'; }catch(e){}
+          }
+          window.addEventListener('scroll', onScroll, { passive: true });
+          onScroll();
+          btn.addEventListener('click', function(){ try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0);} });
+        }catch(e){}
+      })();
       // Ensure dropdown works with Bootstrap even after PJAX-like replaces
       (function(){
         document.addEventListener('DOMContentLoaded', function(){
@@ -205,6 +220,25 @@
       // City dropdown JS removed: switched to simple <select> in filters
       // Global search suggest
       (function(){ /* search removed from header */ })();
+      // Fallback: ensure active state in top nav and mobile tabbar on all pages
+      (function(){
+        try{
+          var path = (location && location.pathname) || '/';
+          function mark(containerSel){
+            var items = document.querySelectorAll(containerSel + ' .nav-link');
+            items.forEach(function(a){
+              try{
+                var href = new URL(a.getAttribute('href'), location.origin).pathname;
+                var isRoot = href === '/';
+                var ok = isRoot ? (path === '/') : path.startsWith(href);
+                a.classList.toggle('active', ok);
+              }catch(e){}
+            });
+          }
+          mark('header.navbar');
+          mark('.mobile-tabbar');
+        }catch(e){}
+      })();
       // Messages dot (red) if there are unread messages
       (function(){
         async function tick(){

@@ -6,6 +6,8 @@
 .view-toggle .btn.active { background: var(--brand-primary) !important; border-color: var(--brand-primary) !important; color:#fff !important; }
 .theme-dark .view-toggle .btn { color: var(--text-main) !important; border-color:#5da8ff !important; }
 .theme-dark .view-toggle .btn.active { background:#2d7dff !important; border-color:#2d7dff !important; color:#fff !important; }
+/* Hide view toggle on mobile */
+@media (max-width: 576px){ .view-toggle { display:none !important; } }
 
 :root {
   --brand-primary: #0d6efd;
@@ -95,6 +97,8 @@ button, .btn, a, .card { transition: background-color .15s ease, color .15s ease
   .mobile-tabbar .nav-link.active { color: var(--brand-primary); font-weight:600; }
   .mobile-tabbar .nav-link i { display:block; font-size:1.1rem; line-height:1; }
   .mobile-tabbar .nav-link span { display:block; font-size:.75rem; margin-top:.15rem; }
+  .mobile-tabbar .nav-link { position:relative; }
+  .mobile-tabbar .nav-link .dot { position:absolute; top:4px; left:50%; transform:translateX(6px); width:8px; height:8px; border-radius:50%; background:#dc3545; display:none; }
   body.has-mobile-tabbar { padding-bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom, 0px)); }
   /* Compact paddings */
   .card-body{ padding: .75rem; }
@@ -241,6 +245,23 @@ body.theme-dark { background: var(--bg-app) !important; color: var(--text-main) 
 .theme-dark .chip:hover { border-color:#3a5170; color:#cfe3ff; }
 .theme-dark .chip { background:#121a23; color:#d3e4f5; border-color:#2a3a4c; }
 .theme-dark .mobile-tabbar { background:#0f141a !important; border-top-color: var(--border-soft) !important; }
+.theme-dark .mobile-tabbar .nav-link.active { color:#2d7dff !important; text-decoration: underline; text-underline-offset: 3px; }
+.theme-dark .navbar .nav-link.active { color:#a8caff !important; text-decoration: underline; text-underline-offset: 3px; }
+/* Make hamburger icon visible on dark */
+.theme-dark .navbar .navbar-toggler { border-color:#5da8ff !important; }
+.theme-dark .navbar .navbar-toggler-icon { filter: invert(85%); opacity:.9; }
+
+/* Sticky search pill on mobile */
+@media (max-width: 576px){
+  .search-sticky { position: sticky; top: calc(56px + env(safe-area-inset-top, 0px)); z-index: 1029; }
+  .search-sticky { backdrop-filter: saturate(140%) blur(4px); }
+}
+
+/* Floating back-to-top button on mobile */
+@media (max-width: 576px){
+  #toTopBtn { position: fixed; right: 14px; bottom: calc(var(--mobile-tabbar-h) + 14px); z-index: 1040; display:none; }
+  #toTopBtn .btn { border-radius: 999px; box-shadow: 0 8px 18px rgba(0,0,0,.18); }
+}
 .theme-dark .dropdown-menu { background: var(--bg-card) !important; color: var(--text-main) !important; border-color: var(--border-soft) !important; }
 .theme-dark .dropdown-item { color: var(--text-main) !important; }
 .theme-dark .dropdown-item:hover, .theme-dark .dropdown-item:focus { background:#0f1923 !important; color: var(--text-main) !important; }

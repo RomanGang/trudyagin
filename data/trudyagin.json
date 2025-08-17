@@ -193,7 +193,7 @@
       "id": 11,
       "created_at": 1755182183653,
       "status": "open",
-      "views": 19,
+      "views": 20,
       "rate_hour": null,
       "rate_shift": 3100,
       "work_date": "",
@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 119,
+  "_seq": 120,
   "messages": [
     {
       "id": 7,
@@ -1170,7 +1170,7 @@
       "to_user_id": 83,
       "text": "424242",
       "created_at": 1755454097503,
-      "read": false,
+      "read": true,
       "job_id": null
     },
     {
@@ -1179,11 +1179,20 @@
       "to_user_id": 83,
       "text": "",
       "created_at": 1755454117258,
-      "read": false,
+      "read": true,
       "job_id": null,
       "attachment_url": "/uploads/e8863ac9ed672eccee9867a23c979138",
       "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
       "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 120,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "gregt",
+      "created_at": 1755459462324,
+      "read": false,
+      "job_id": null
     }
   ],
   "favorites": [
