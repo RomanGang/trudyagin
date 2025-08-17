@@ -112,13 +112,22 @@
     async function refresh(){
       try{
         const r = await fetch('/messages/<%= other.id %>/json?after='+lastTs, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
-        if(!r.ok) return; const data = await r.json();
+        if(!r.ok) return;
+        const ct = (r.headers && r.headers.get && r.headers.get('content-type')) || '';
+        if (!ct.includes('application/json')) { try{ window.location.reload(); }catch(_e){} return; }
+        const data = await r.json();
         if (data && data.refresh) { await fetch('/api/csrf',{credentials:'same-origin'}); window.location.reload(); return; }
         if(Array.isArray(data.messages) && data.messages.length){
           data.messages.forEach(m=>{ appendMessageDom(m); });
           chat.scrollTop=chat.scrollHeight;
         }
-        if(data.now) lastTs = data.now;
+        // продвигаем lastTs максимально над пришедшими сообщениями, либо используем серверное now
+        try{
+          const maxMsgTs = Array.isArray(data.messages) && data.messages.length
+            ? Math.max.apply(null, data.messages.map(m=>Number(m.created_at||0)))
+            : 0;
+          lastTs = Math.max(Number(lastTs||0), Number(maxMsgTs||0), Number(data.now||0));
+        }catch(_e){ if(data && data.now) lastTs = data.now; }
         // read receipts (упрощённо): добавляем метку «прочитано» к последним своим сообщениям
         if(typeof data.lastReadByOther==='number' && data.lastReadByOther>0){
           const rows = Array.from(chat.querySelectorAll('[data-created]'));

@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 123,
+  "_seq": 127,
   "messages": [
     {
       "id": 7,
@@ -1152,7 +1152,7 @@
       "to_user_id": 25,
       "text": "3232",
       "created_at": 1755453054385,
-      "read": false,
+      "read": true,
       "job_id": null
     },
     {
@@ -1161,7 +1161,7 @@
       "to_user_id": 25,
       "text": "dsd",
       "created_at": 1755453296777,
-      "read": false,
+      "read": true,
       "job_id": null
     },
     {
@@ -1223,6 +1223,42 @@
       "attachment_url": "/uploads/673ba8152e5140b7b389e048f5210395",
       "attachment_name": "IMG_0561.png",
       "attachment_type": "image/png"
+    },
+    {
+      "id": 124,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "loh",
+      "created_at": 1755462429567,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 125,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "xvj",
+      "created_at": 1755462438470,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 126,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Сам такой",
+      "created_at": 1755462454739,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 127,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "xdfg",
+      "created_at": 1755462478047,
+      "read": true,
+      "job_id": null
     }
   ],
   "favorites": [
