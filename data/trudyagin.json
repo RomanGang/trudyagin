@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 133,
+  "_seq": 139,
   "messages": [
     {
       "id": 7,
@@ -1311,6 +1311,60 @@
       "to_user_id": 83,
       "text": "Че надо",
       "created_at": 1755462825010,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 134,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Au",
+      "created_at": 1755463049659,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 135,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "565",
+      "created_at": 1755463074895,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 136,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Rurhr",
+      "created_at": 1755463092972,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 137,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "gjh",
+      "created_at": 1755463110420,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 138,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "32323",
+      "created_at": 1755463241907,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 139,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Cccv",
+      "created_at": 1755463262331,
       "read": true,
       "job_id": null
     }

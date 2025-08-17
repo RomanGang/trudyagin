@@ -15,7 +15,7 @@
 <div id="chat" class="chat-wrap mb-1">
   <% if (messages.length) { %>
     <% messages.forEach(m => { %>
-      <div class="d-flex chat-row <%= m.from_user_id === currentUser.id ? 'justify-content-end' : 'justify-content-start' %> mb-2" data-created="<%= Number(m.created_at||0) %>">
+      <div class="d-flex chat-row <%= m.from_user_id === currentUser.id ? 'justify-content-end' : 'justify-content-start' %> mb-2" data-created="<%= Number(m.created_at||0) %>" data-mid="<%= m.id %>">
         <div class="chat-bubble <%= m.from_user_id === currentUser.id ? 'chat-bubble--me' : 'chat-bubble--other' %>">
           <div class="chat-time"><%= new Date(Number(m.created_at||0)).toLocaleString('ru-RU') %></div>
           <div class="chat-text"><%= m.text %></div>
@@ -80,6 +80,7 @@
     });
     // Poll for new messages
     let lastTs = <%= typeof lastTs !== 'undefined' ? lastTs : 0 %>;
+    let staleCount = 0;
     function appendMessageDom(m, opts){
       if (m && m.id && chat.querySelector('[data-mid="'+m.id+'"]')) return null;
       const wrap=document.createElement('div');
@@ -120,14 +121,34 @@
         if(Array.isArray(data.messages) && data.messages.length){
           data.messages.forEach(m=>{ appendMessageDom(m); });
           chat.scrollTop=chat.scrollHeight;
+          staleCount = 0;
         }
-        // продвигаем lastTs максимально над пришедшими сообщениями, либо используем серверное now
+        // продвигаем lastTs только по реально пришедшим сообщениям
         try{
           const maxMsgTs = Array.isArray(data.messages) && data.messages.length
             ? Math.max.apply(null, data.messages.map(m=>Number(m.created_at||0)))
             : 0;
-          lastTs = Math.max(Number(lastTs||0), Number(maxMsgTs||0), Number(data.now||0));
-        }catch(_e){ if(data && data.now) lastTs = data.now; }
+          if (maxMsgTs > 0) lastTs = Math.max(Number(lastTs||0), Number(maxMsgTs||0));
+        }catch(_e){}
+        // если сообщений нет, но на сервере есть непрочитанные — пробуем полную подгрузку без after
+        if ((!Array.isArray(data.messages) || data.messages.length === 0)) {
+          staleCount++;
+          if (staleCount >= 2 && typeof data.unread === 'number' && data.unread > 0) {
+            try {
+              const r2 = await fetch('/messages/<%= other.id %>/json', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
+              if (r2.ok) {
+                const data2 = await r2.json();
+                if (Array.isArray(data2.messages)) {
+                  data2.messages.forEach(m=>{ appendMessageDom(m); });
+                  // обновим lastTs по последним из полной выборки
+                  const max2 = data2.messages.reduce((mx, m)=>Math.max(mx, Number(m.created_at||0)), 0);
+                  if (max2 > 0) lastTs = Math.max(Number(lastTs||0), max2);
+                }
+              }
+            } catch(e){}
+            staleCount = 0;
+          }
+        }
         // read receipts (упрощённо): добавляем метку «прочитано» к последним своим сообщениям
         if(typeof data.lastReadByOther==='number' && data.lastReadByOther>0){
           const rows = Array.from(chat.querySelectorAll('[data-created][data-mid]'));
@@ -160,19 +181,16 @@
         }
       }catch(e){}
     }
-    setInterval(refresh, 2500);
-    // Sound notification toggle
-    let soundEnabled = false;
-    try { soundEnabled = localStorage.getItem('chat_sound') !== 'off'; } catch(e){}
-    const audio = new Audio('data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA...'); // короткий бип
-    let lastCount = 0;
-    async function refreshWithSound(){
+    // Единый цикл с оповещением звуком
+    let soundEnabled = false; try { soundEnabled = localStorage.getItem('chat_sound') !== 'off'; } catch(e){}
+    const audio = new Audio('data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA...');
+    async function tick(){
       const before = chat.querySelectorAll('.chat-bubble').length;
       await refresh();
       const after = chat.querySelectorAll('.chat-bubble').length;
       if (soundEnabled && after > before) { try { audio.currentTime=0; audio.play(); } catch(e){} }
     }
-    setInterval(refreshWithSound, 4000);
+    setInterval(tick, 2000);
     // AJAX send with fresh CSRF each time; retry once if needed
     // drag & drop upload
     chat.addEventListener('dragover', function(e){ e.preventDefault(); chat.classList.add('border-primary'); });
