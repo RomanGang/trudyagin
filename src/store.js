@@ -484,6 +484,17 @@ const Store = {
     writeDb(db);
     return msg;
   },
+  deleteMessage(messageId, byUserId) {
+    const db = readDb();
+    const mid = Number(messageId);
+    const uid = Number(byUserId);
+    const m = db.messages.find(x => x.id === mid);
+    if (!m) return false;
+    if (m.from_user_id !== uid) return false;
+    db.messages = db.messages.filter(x => x.id !== mid);
+    writeDb(db);
+    return true;
+  },
   listMessagesBetween(aUserId, bUserId, limit = 200) {
     const db = readDb();
     const a = Number(aUserId), b = Number(bUserId);

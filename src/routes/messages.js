@@ -4,6 +4,7 @@ const express = require('express');
 const { Store } = require('../store');
 const multer = require('multer');
 const path = require('path');
+const { publishToUser, publishToUsers } = require('../sse');
 
 const router = express.Router();
 const upload = multer({
@@ -69,7 +70,8 @@ router.get('/:otherUserId', requireAuth, (req, res) => {
   Store.markConversationAsRead(req.session.user.id, other.id);
   const lastTs = messages.length ? (messages[messages.length - 1].created_at || 0) : 0;
   const lastReadByOther = Store.getLastReadTimestamp(req.session.user.id, other.id);
-  res.render('messages/show', { title: other.name, other, messages, lastTs, lastReadByOther });
+  const threads = Store.listConversations(req.session.user.id);
+  res.render('messages/show', { title: other.name, other, messages, lastTs, lastReadByOther, threads, req });
 });
 
 // JSON stream for polling new messages
@@ -83,6 +85,9 @@ router.get('/:otherUserId/json', requireAuth, (req, res) => {
   Store.markConversationAsRead(req.session.user.id, other.id);
   const lastReadByOther = Store.getLastReadTimestamp(req.session.user.id, other.id);
   const typing = Store.isTyping(other.id, req.session.user.id);
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.set('Pragma', 'no-cache');
+  res.set('Expires', '0');
   return res.json({ messages: list, now: Date.now(), unread: Store.countUnread(req.session.user.id), lastReadByOther, typing });
 });
 
@@ -108,8 +113,19 @@ router.post('/:otherUserId', requireAuth, upload.single('file'), (req, res) => {
     const url = `/uploads/${req.file.filename}`;
     Store.attachToMessage(msg.id, { url, name: req.file.originalname, type: req.file.mimetype });
   }
+  // Push SSE events to both users
+  try { publishToUsers([other.id, req.session.user.id], { type: 'message:new', message: msg }); } catch(e){}
   if ((req.headers['accept'] || '').includes('application/json')) return res.json({ ok: true, message: msg });
   res.redirect(`/messages/${other.id}`);
+});
+
+// Delete own message (context menu action)
+router.delete('/:otherUserId/:messageId', requireAuth, (req, res) => {
+  const other = Store.getUserById(req.params.otherUserId);
+  if (!other) return res.status(404).json({ ok:false });
+  const ok = Store.deleteMessage(req.params.messageId, req.session.user.id);
+  try { if (ok) { const { publishToUsers } = require('../sse'); publishToUsers([other.id, req.session.user.id], { type:'message:deleted', id: Number(req.params.messageId) }); }} catch(e){}
+  return res.json({ ok });
 });
 
 module.exports = router;

@@ -24,8 +24,11 @@ const miscRoutes = require('./src/routes/misc');
 const messageRoutes = require('./src/routes/messages');
 const notificationsRoutes = require('./src/routes/notifications');
 const adminRoutes = require('./src/routes/admin');
+const { subscribe } = require('./src/sse');
 
 const app = express();
+// SSE keep-alive works best when proxies allow it
+// We'll expose /events endpoint below
 
 // Trust single proxy (безопасно для rate-limit и достаточно для туннелей)
 app.set('trust proxy', 1);
@@ -106,7 +109,7 @@ app.use(helmet.contentSecurityPolicy({
     "img-src": ["'self'", "data:"],
     "font-src": ["'self'", "https://cdn.jsdelivr.net", "data:"],
     "worker-src": ["'self'"],
-    "connect-src": ["'self'"],
+    "connect-src": ["'self'", "https://*.trycloudflare.com", "https://*.lhr.life", "http://localhost:*"],
     "object-src": ["'none'"],
     "frame-ancestors": ["'self'"]
   }
@@ -132,9 +135,9 @@ app.use(session({
   }
 }));
 
-// CSRF protection for state-changing requests
-// CSRF включен для всех POST/PUT/DELETE. Для GET он прозрачен.
-app.use(csurf({ cookie: false }));
+// CSRF protection with header support for AJAX
+// Разрешаем токен из заголовка 'x-csrf-token' для fetch
+app.use(csurf({ cookie: false, value: (req) => req.headers['x-csrf-token'] || req.body?._csrf || req.query._csrf }));
 
 app.use(attachLocals);
 
@@ -155,6 +158,22 @@ app.use('/reviews', reviewRoutes);
 app.use('/messages', messageRoutes);
 app.use('/notifications', notificationsRoutes);
 app.use('/admin', adminRoutes);
+
+// Server-Sent Events for realtime updates
+app.get('/events', (req, res) => {
+  try {
+    if (!req.session || !req.session.user) return res.status(401).end();
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    // initial hello
+    try { res.write(`event: hello\n`+`data: {"ok":true}\n\n`); } catch(e){}
+    subscribe(req.session.user.id, res);
+  } catch (e) {
+    try { res.status(500).end(); } catch(_) {}
+  }
+});
 
 // Cities API for autocomplete
 app.get('/api/cities', (req, res) => {

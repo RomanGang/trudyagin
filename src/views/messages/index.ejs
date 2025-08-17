@@ -29,10 +29,20 @@
   </div>
   </form>
 
+<style>
+  .tg-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f1f3f5;text-decoration:none;color:inherit}
+  .tg-item:hover{background:#f8f9fa}
+  .tg-item .avatar{width:40px;height:40px;border-radius:50%;background:#e9ecef;display:flex;align-items:center;justify-content:center;overflow:hidden;font-weight:600;color:#6c757d}
+  .tg-item .name{font-weight:600}
+  .tg-item .last{max-width:54vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tg-item .meta{margin-left:auto;text-align:right}
+  .tg-item .meta .unread{background:#0d6efd;color:#fff;border-radius:12px;padding:0 8px;font-size:12px;display:inline-block}
+</style>
+
 <div class="bg-white border rounded chat-list" id="threadsList">
   <% if (threads.length) { %>
     <% threads.forEach(t => { %>
-      <a href="/messages/<%= t.other.id %>" class="item" data-name="<%- (t.other.name||'').toLowerCase() %>" data-last="<%- (t.last && t.last.text || '').toLowerCase() %>" data-role="<%- t.other.role || '' %>" data-unread="<%- t.unread || 0 %>">
+      <a href="/messages/<%= t.other.id %>" class="item tg-item" data-name="<%- (t.other.name||'').toLowerCase() %>" data-last="<%- (t.last && t.last.text || '').toLowerCase() %>" data-role="<%- t.other.role || '' %>" data-unread="<%- t.unread || 0 %>">
         <div class="avatar">
           <% if (t.other.profile_photo) { %>
             <img src="<%= t.other.profile_photo %>" alt="" class="avatar-sm">

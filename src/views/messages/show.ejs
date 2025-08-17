@@ -1,16 +1,85 @@
-<div class="d-flex justify-content-between align-items-center mb-3">
-  <div class="d-flex align-items-center gap-2">
-    <% if (other.profile_photo) { %>
-      <img src="<%= other.profile_photo %>" alt="" class="avatar-sm">
+<style>
+  .tg-wrap{display:flex;gap:0.75rem}
+  .tg-left{width:320px;max-width:100%;background:#fff;border:1px solid #dee2e6;border-radius:0.5rem;height:calc(100vh - 210px);overflow:auto}
+  .tg-right{flex:1;min-width:0}
+  .tg-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-bottom:1px solid #f1f3f5;text-decoration:none;color:inherit}
+  .tg-item:hover{background:#f8f9fa}
+  .tg-item.active{background:#e7f1ff}
+  .tg-item .avatar{width:36px;height:36px;border-radius:50%;background:#e9ecef;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .tg-item .meta{margin-left:auto;text-align:right}
+  @media (max-width: 991.98px){ .tg-left{display:none;} }
+  .chat-toolbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .chat-title{display:flex;align-items:center;gap:10px}
+  .chat-title .avatar-sm{width:36px;height:36px;border-radius:50%}
+  .chat-wrap{height:calc(100vh - 270px);overflow:auto;border:1px solid #dee2e6;border-radius:0.5rem;padding:10px;background:#fff}
+  .chat-bubble{max-width:70%;padding:10px 12px;border-radius:14px;position:relative}
+  .chat-bubble--me{background:#e7f1ff}
+  .chat-bubble--other{background:#f8f9fa}
+  .chat-time{font-size:12px;color:#6c757d;margin-bottom:4px}
+  .side-avatar.left,.side-avatar.right{display:flex;align-items:flex-end}
+  .side-avatar.left{margin-right:8px}
+  .side-avatar.right{margin-left:8px}
+  .read-mark{font-size:12px;margin-top:4px}
+  /* Mobile tweaks */
+  .mobile-only{display:none}
+  @media (max-width: 576px){
+    .mobile-only{display:block}
+    .chat-inputbar{position:sticky;bottom:0;background:#fff;padding-bottom:calc(0.5rem + env(safe-area-inset-bottom));}
+    .chat-inputbar .btn, .chat-inputbar textarea{min-height:44px}
+    .tg-left{display:none}
+  }
+  #scrollDownBtn{position:fixed;right:12px;bottom:90px;z-index:20;display:none}
+</style>
+
+<div class="tg-wrap">
+  <aside class="tg-left" aria-label="Список диалогов">
+    <div class="p-2 border-bottom">
+      <input id="sidebarSearch" type="search" class="form-control form-control-sm" placeholder="Поиск…">
+    </div>
+    <% if (Array.isArray(threads) && threads.length) { %>
+      <% threads.forEach(t => { %>
+        <a href="/messages/<%= t.other.id %>" class="tg-item <%= t.other.id===other.id ? 'active' : '' %>" data-name="<%- (t.other.name||'').toLowerCase() %>" data-last="<%- (t.last && t.last.text || '').toLowerCase() %>">
+          <div class="avatar">
+            <% if (t.other.profile_photo) { %>
+              <img src="<%= t.other.profile_photo %>" class="avatar-sm" alt="">
+            <% } else { %>
+              <span class="fw-bold text-muted"><%= (t.other.name||'?').slice(0,1).toUpperCase() %></span>
+            <% } %>
+          </div>
+          <div>
+            <div class="fw-semibold"><%= t.other.name %></div>
+            <div class="small <%= t.unread ? '' : 'text-muted' %>"><%= t.last ? (t.last.text||'').slice(0,42) : 'Пока нет сообщений' %></div>
+          </div>
+          <div class="meta small">
+            <% if (t.last) { %><div><%= new Date(t.last.created_at).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'}) %></div><% } %>
+            <% if (t.unread) { %><div class="badge bg-primary"><%= t.unread %></div><% } %>
+          </div>
+        </a>
+      <% }) %>
     <% } else { %>
-      <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e9ecef;">
-        <span class="fw-bold text-muted"><%= (other.name||'?').slice(0,1).toUpperCase() %></span>
-      </div>
+      <div class="p-3 text-muted">Пока нет переписок</div>
     <% } %>
-    <h1 class="h5 mb-0">Диалог с <a href="/profiles/<%= other.id %>"><%= other.name %></a></h1>
-  </div>
-  <a class="btn btn-outline-secondary" href="/messages">Все диалоги</a>
-</div>
+  </aside>
+  <section class="tg-right">
+    <div class="chat-toolbar sticky-top bg-white pt-2" style="z-index:5">
+      <div class="chat-title">
+        <% if (other.profile_photo) { %>
+          <img src="<%= other.profile_photo %>" alt="" class="avatar-sm">
+        <% } else { %>
+          <div class="rounded-circle d-flex align-items-center justify-content-center" style="width:36px;height:36px;background:#e9ecef;">
+            <span class="fw-bold text-muted"><%= (other.name||'?').slice(0,1).toUpperCase() %></span>
+          </div>
+        <% } %>
+        <div>
+          <h1 class="h6 mb-0">Диалог с <a href="/profiles/<%= other.id %>"><%= other.name %></a></h1>
+          <div id="typingHint" class="small text-muted" style="display:none">Печатает…</div>
+        </div>
+      </div>
+      <div class="d-flex gap-2">
+        <a class="btn btn-outline-secondary btn-sm" href="/messages">Все диалоги</a>
+        <button id="muteBtn" class="btn btn-outline-secondary btn-sm" type="button" title="Звук">🔔</button>
+      </div>
+    </div>
 
 <div id="chat" class="chat-wrap mb-1">
   <% if (messages.length) { %>
@@ -34,6 +103,7 @@
   <% } else { %>
     <div class="alert alert-light border">Пока нет сообщений</div>
   <% } %>
+  </section>
 </div>
 
 
@@ -46,9 +116,11 @@
       <i class="bi bi-paperclip"></i>
       <input type="file" name="file" class="d-none" accept="image/*,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
     </label>
-    <button class="btn btn-primary mobile-full">Отправить</button>
+    <button id="sendBtn" type="submit" class="btn btn-primary mobile-full" aria-label="Отправить">Отправить</button>
   </div>
 </form>
+
+<button id="scrollDownBtn" class="btn btn-primary btn-sm rounded-circle mobile-only" title="Вниз" aria-label="Вниз"><i class="bi bi-arrow-down"></i></button>
 
 <script>
   (function(){
@@ -56,6 +128,7 @@
     chat.scrollTop=chat.scrollHeight;
     const input=document.getElementById('input');
     const form=document.getElementById('form');
+    const scrollBtn=document.getElementById('scrollDownBtn');
     
     // Авто‑изменение высоты поля ввода
     function autoResize(){ this.style.height='auto'; this.style.height=Math.min(this.scrollHeight, 160)+'px'; }
@@ -76,6 +149,8 @@
         const fd=new FormData(form);
         sendAjax(fd);
       }
+    // Клик по кнопке отправки
+    try{ document.getElementById('sendBtn').addEventListener('click', function(ev){ ev.preventDefault(); const fd=new FormData(form); sendAjax(fd); }); }catch(e){}
       if(e.key==='Enter' && e.ctrlKey){ e.preventDefault(); const s=this.selectionStart; this.value=this.value.slice(0,s)+'\n'+this.value.slice(this.selectionEnd); this.selectionStart=this.selectionEnd=s+1; }
     });
     // Poll for new messages
@@ -110,6 +185,19 @@
       chat.scrollTop=chat.scrollHeight;
       return wrap;
     }
+    // Dynamic chat height on mobile using visualViewport when available
+    function layoutChat(){
+      try{
+        const vh = (window.visualViewport && window.visualViewport.height) || window.innerHeight;
+        const header = (document.querySelector('.chat-toolbar')||{}).offsetHeight || 0;
+        const bar = (document.querySelector('.chat-inputbar')||{}).offsetHeight || 0;
+        const total = Math.max(220, vh - header - bar - 24);
+        chat.style.height = total + 'px';
+      }catch(e){}
+    }
+    layoutChat();
+    try{ window.addEventListener('resize', layoutChat); }catch(e){}
+    try{ if (window.visualViewport) window.visualViewport.addEventListener('resize', layoutChat); }catch(e){}
     async function refresh(){
       try{
         const r = await fetch('/messages/<%= other.id %>/json?after='+lastTs, { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
@@ -130,10 +218,10 @@
             : 0;
           if (maxMsgTs > 0) lastTs = Math.max(Number(lastTs||0), Number(maxMsgTs||0));
         }catch(_e){}
-        // если сообщений нет, но на сервере есть непрочитанные — пробуем полную подгрузку без after
+        // если долго нет дельт — пробуем полную подгрузку без after (не зависим от счетчика непрочитанных)
         if ((!Array.isArray(data.messages) || data.messages.length === 0)) {
           staleCount++;
-          if (staleCount >= 2 && typeof data.unread === 'number' && data.unread > 0) {
+          if (staleCount >= 2) {
             try {
               const r2 = await fetch('/messages/<%= other.id %>/json', { headers: { 'Accept': 'application/json' }, credentials: 'same-origin' });
               if (r2.ok) {
@@ -166,19 +254,18 @@
         }
         // typing indicator from other
         if (data && data.typing) {
-          let tip = document.getElementById('typing-ind');
-          if (!tip) {
-            tip = document.createElement('div'); tip.id='typing-ind'; tip.className='small text-muted ms-1 mb-2'; tip.textContent='Печатает…';
-            chat.parentElement.insertBefore(tip, chat.nextSibling);
-          }
-          tip.style.display='';
-          setTimeout(function(){ try{ tip.style.display='none'; }catch(e){} }, 1700);
+          const tip = document.getElementById('typingHint');
+          if (tip) { tip.style.display=''; setTimeout(function(){ try{ tip.style.display='none'; }catch(e){} }, 1700); }
         }
         // Update unread badge in header if present
         if(typeof data.unread==='number'){
           const b=document.querySelector('[data-unread-badge]');
           if(b) b.textContent=String(data.unread);
         }
+        // toggle scroll-down button
+        const threshold = 40;
+        const showBtn = chat.scrollHeight - chat.clientHeight - chat.scrollTop > threshold;
+        if (scrollBtn) scrollBtn.style.display = showBtn ? '' : 'none';
       }catch(e){}
     }
     // Единый цикл с оповещением звуком
@@ -191,6 +278,80 @@
       if (soundEnabled && after > before) { try { audio.currentTime=0; audio.play(); } catch(e){} }
     }
     setInterval(tick, 2000);
+    // Scroll button behavior
+    if (scrollBtn) {
+      scrollBtn.addEventListener('click', function(){ chat.scrollTo({ top: chat.scrollHeight, behavior: 'smooth' }); });
+      chat.addEventListener('scroll', function(){
+        const threshold = 40;
+        const showBtn = chat.scrollHeight - chat.clientHeight - chat.scrollTop > threshold;
+        scrollBtn.style.display = showBtn ? '' : 'none';
+      });
+    }
+    // Sidebar search quick filter
+    try{
+      const sb = document.getElementById('sidebarSearch');
+      if (sb) sb.addEventListener('input', function(){
+        const q = (sb.value||'').toLowerCase().trim();
+        document.querySelectorAll('.tg-left .tg-item').forEach(a=>{
+          const name = (a.dataset.name||''); const last=(a.dataset.last||'');
+          const ok = !q || name.includes(q) || last.includes(q);
+          a.style.display = ok ? '' : 'none';
+        });
+      });
+    }catch(e){}
+
+    // Context menu: copy/delete
+    function copyText(t){ try{ navigator.clipboard.writeText(t||''); }catch(e){} }
+    chat.addEventListener('contextmenu', function(ev){
+      const row = ev.target.closest('[data-created]'); if(!row) return;
+      ev.preventDefault();
+      const bubble = row.querySelector('.chat-bubble');
+      const isMine = !!row.querySelector('.chat-bubble--me');
+      const text = (bubble && bubble.querySelector('.chat-text') ? bubble.querySelector('.chat-text').textContent : '');
+      const mid = row.getAttribute('data-mid');
+      const menu = document.createElement('div');
+      menu.className='position-fixed bg-white border rounded shadow-sm';
+      menu.style.zIndex='9999'; menu.style.top=ev.clientY+'px'; menu.style.left=ev.clientX+'px';
+      menu.innerHTML = '<button class="btn btn-sm w-100 text-start px-2 py-1" data-act="copy">Скопировать</button>' + (isMine && mid ? '<button class="btn btn-sm w-100 text-start px-2 py-1 text-danger" data-act="del">Удалить</button>' : '');
+      document.body.appendChild(menu);
+      function cleanup(){ try{ menu.remove(); }catch(e){} document.removeEventListener('click', cleanup); }
+      document.addEventListener('click', cleanup);
+      menu.addEventListener('click', async function(e){
+        const act = e.target && e.target.getAttribute('data-act');
+        if (act==='copy') copyText(text);
+        if (act==='del' && mid) {
+          try{ await fetch('/messages/<%= other.id %>/'+mid+'?_method=DELETE', { method:'POST', headers:{'Accept':'application/json'}, credentials:'same-origin' }); row.remove(); }catch(e){}
+        }
+      });
+    });
+
+    // SSE realtime: instant delivery without polling delays
+    try {
+      const es = new EventSource('/events');
+      es.onerror = function(){ try{ es.close(); }catch(e){} setTimeout(function(){ try{ window.location.reload(); }catch(e){} }, 5000); };
+      es.addEventListener('message', function(ev){
+        try {
+          const payload = JSON.parse(ev.data||'{}');
+          if (payload && payload.type === 'message:new') {
+            const m = payload.message || {};
+            // only messages for this dialog
+            if ((m.from_user_id === <%= currentUser.id %> && m.to_user_id === <%= other.id %>) ||
+                (m.from_user_id === <%= other.id %> && m.to_user_id === <%= currentUser.id %>)) {
+              appendMessageDom(m);
+              chat.scrollTop=chat.scrollHeight;
+              try { lastTs = Math.max(Number(lastTs||0), Number(m.created_at||0)); } catch(e){}
+            } else if (m && (m.from_user_id === <%= other.id %> || m.to_user_id === <%= other.id %>)) {
+              // Пришло сообщение в другом окне этого же собеседника (крайний случай) — подстрахуемся
+              try { await refresh(); } catch(e){}
+            }
+          }
+          if (payload && payload.type === 'message:deleted') {
+            const id = Number(payload.id||0);
+            if (id) { const node = chat.querySelector('[data-mid="'+id+'"]'); if (node) node.remove(); }
+          }
+        } catch(e){}
+      });
+    } catch(e){}
     // AJAX send with fresh CSRF each time; retry once if needed
     // drag & drop upload
     chat.addEventListener('dragover', function(e){ e.preventDefault(); chat.classList.add('border-primary'); });
@@ -219,7 +380,7 @@
             if (token) fd.set('_csrf', token);
           }catch(e){}
           const headers = { 'Accept': 'application/json' };
-          if (token) headers['CSRF-Token'] = token;
+          if (token) headers['x-csrf-token'] = token;
           const resp=await fetch(form.action, { method:'POST', body: fd, headers, credentials: 'same-origin' });
           let data=null; try{ data=await resp.json(); }catch(_e){}
           return { resp, data };
@@ -233,6 +394,7 @@
           await fetch('/api/csrf', { credentials:'same-origin' });
           ({ resp, data } = await sendOnce());
         }
+        if (!resp.ok) throw new Error('send_failed');
         // очистить выбранный файл, чтобы не отправлялся повторно при следующем сообщении
         try { const fi=form.querySelector('input[name="file"]'); if (fi) fi.value=''; } catch(e){}
         // после ответа просто обновим историю, чтобы подтянуть серверные данные/вложения

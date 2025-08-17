@@ -388,7 +388,7 @@
       "rating_communication": 3
     }
   ],
-  "_seq": 139,
+  "_seq": 168,
   "messages": [
     {
       "id": 7,
@@ -1365,6 +1365,273 @@
       "to_user_id": 83,
       "text": "Cccv",
       "created_at": 1755463262331,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 140,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Привет",
+      "created_at": 1755464273591,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 141,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "ghbdtn",
+      "created_at": 1755464294626,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 142,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "grgr",
+      "created_at": 1755464762053,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 143,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Fh",
+      "created_at": 1755464827739,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 144,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Fff",
+      "created_at": 1755464892996,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 145,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "gtjh",
+      "created_at": 1755464897290,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 146,
+      "from_user_id": 83,
+      "to_user_id": 9,
+      "text": "dwdw",
+      "created_at": 1755465163021,
+      "read": false,
+      "job_id": null
+    },
+    {
+      "id": 147,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "dwsds",
+      "created_at": 1755465168151,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 148,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Djddj",
+      "created_at": 1755465205900,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 149,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Aga",
+      "created_at": 1755465265083,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 150,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "ава",
+      "created_at": 1755465282036,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 151,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "df",
+      "created_at": 1755465657260,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 152,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "",
+      "created_at": 1755465698113,
+      "read": true,
+      "job_id": null,
+      "attachment_url": "/uploads/82aa29ff240e1e742fff07fcf24352b7",
+      "attachment_name": "213984_1_5378314720_6175d4de50_o_big.jpg",
+      "attachment_type": "image/jpeg"
+    },
+    {
+      "id": 153,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "dffd",
+      "created_at": 1755466021407,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 154,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "dsd",
+      "created_at": 1755466029218,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 155,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Эй",
+      "created_at": 1755466093672,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 156,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "jhki",
+      "created_at": 1755466118410,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 157,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "",
+      "created_at": 1755466399210,
+      "read": true,
+      "job_id": null,
+      "attachment_url": "/uploads/84f0dbf57ccd53af5945cd471f8e0570",
+      "attachment_name": "IMG_0581.png",
+      "attachment_type": "image/png"
+    },
+    {
+      "id": 158,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "ererererefddvfrgr",
+      "created_at": 1755466443562,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 159,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "trtrt",
+      "created_at": 1755466450394,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 160,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "4545545",
+      "created_at": 1755466452900,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 161,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "76767",
+      "created_at": 1755466454679,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 162,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "grfg",
+      "created_at": 1755466718291,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 163,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "gfdgdfgdf",
+      "created_at": 1755466737553,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 164,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Divdbdb",
+      "created_at": 1755466743368,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 165,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Ttyty",
+      "created_at": 1755466756779,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 166,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Gdhd",
+      "created_at": 1755467027822,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 167,
+      "from_user_id": 83,
+      "to_user_id": 25,
+      "text": "4545",
+      "created_at": 1755467041741,
+      "read": true,
+      "job_id": null
+    },
+    {
+      "id": 168,
+      "from_user_id": 25,
+      "to_user_id": 83,
+      "text": "Ggg",
+      "created_at": 1755467067609,
       "read": true,
       "job_id": null
     }
