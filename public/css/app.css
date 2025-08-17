@@ -98,7 +98,7 @@ button, .btn, a, .card { transition: background-color .15s ease, color .15s ease
   .mobile-tabbar .nav-link i { display:block; font-size:1.1rem; line-height:1; }
   .mobile-tabbar .nav-link span { display:block; font-size:.75rem; margin-top:.15rem; }
   .mobile-tabbar .nav-link { position:relative; }
-  .mobile-tabbar .nav-link .dot { position:absolute; top:4px; left:50%; transform:translateX(6px); width:8px; height:8px; border-radius:50%; background:#dc3545; display:none; }
+  .mobile-tabbar .nav-link .dot { position:absolute; top:6px; right:22px; width:8px; height:8px; border-radius:50%; background:#dc3545; display:none; z-index:3; }
   body.has-mobile-tabbar { padding-bottom: calc(var(--mobile-tabbar-h) + env(safe-area-inset-bottom, 0px)); }
   /* Compact paddings */
   .card-body{ padding: .75rem; }
